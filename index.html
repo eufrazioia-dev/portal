@@ -1611,7 +1611,30 @@
       }
     }
 
-    function apiGet(params = {}) {
+    async function apiGet(params = {}) {
+      // 1. Tenta fetch() GET simples (sem headers customizados para evitar preflight CORS),
+      // contornando bloqueios de Tracking Prevention do Microsoft Edge e Safari sobre tags <script>.
+      try {
+        const cleanParams = Object.assign({}, params);
+        delete cleanParams.callback;
+        const queryFetch = new URLSearchParams(cleanParams).toString();
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 10000);
+        const res = await fetch(`${PORTAL_API_URL}?${queryFetch}`, {
+          method: 'GET',
+          redirect: 'follow',
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        if (res.ok) {
+          const text = await res.text();
+          return JSON.parse(text);
+        }
+      } catch (e) {
+        // Fallback automático para JSONP caso o ambiente bloqueie fetch cross-origin
+      }
+
+      // 2. Fallback JSONP
       return new Promise((resolve, reject) => {
         const cbName = 'portalCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
         const query = new URLSearchParams(Object.assign({}, params, { callback: cbName })).toString();
@@ -1936,7 +1959,7 @@
           userId: state.session.usuario.ID_Motorista,
           perfilId: state.session.perfil.id
         });
-        if (resp.ok) {
+        if (resp && resp.ok) {
           state.db = Object.assign(state.db, resp);
           garantirArraysBase();
           const perfilAtualizado = state.db.perfis.find(p => p.id === state.session.perfil.id);
@@ -1958,8 +1981,17 @@
           renderizarCadastroAtual();
           renderizarUsuariosEPerfis();
           refreshIcons();
+        } else if (resp && resp.error) {
+          mostrarToast('Aviso da planilha: ' + resp.error);
         }
-      } catch (e) {}
+      } catch (e) {
+        console.error('Falha ao carregar bootstrap:', e);
+        const label = document.getElementById('syncLabel');
+        const dot = document.getElementById('syncDot');
+        if (label) label.textContent = 'Erro Sync';
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-red-500';
+        mostrarToast('Não foi possível ler o Google Sheets. Verifique a implantação (Qualquer pessoa).');
+      }
     }
 
     function fazerLogout() {
@@ -1967,14 +1999,21 @@
       localStorage.removeItem(STORAGE_KEYS.SESSION);
       document.getElementById('appShell').classList.add('hidden');
       document.getElementById('loginView').classList.remove('hidden');
-      document.getElementById('loginPin').value = '';
+      const pinEl = document.getElementById('loginPin');
+      if (pinEl) pinEl.value = '';
       refreshIcons();
     }
 
+    /**
+     * =======================================================================
+     * NAVEGAÇÃO, PERFIS, VISIBILIDADE, SWIPE & PULL-UP ELÁSTICO
+     * =======================================================================
+     */
     function aplicarModoVisualizacaoInicial() {
       const savedMode = localStorage.getItem(STORAGE_KEYS.VIEW_MODE);
       const isMobileDevice = window.innerWidth < 1024;
-      setModoVisualizacao(savedMode || (isMobileDevice ? 'mobile' : 'desktop'));
+      const modo = savedMode || (isMobileDevice ? 'mobile' : 'desktop');
+      setModoVisualizacao(modo);
     }
 
     function alternarModoVisualizacao() {
@@ -1990,24 +2029,22 @@
       const icon = document.getElementById('viewModeIcon');
 
       if (modo === 'mobile') {
-        sidebar.classList.add('hidden');
-        sidebar.classList.remove('lg:flex');
-        bottomNav.classList.remove('hidden', 'lg:hidden');
-        label.textContent = 'Modo App';
-        icon.setAttribute('data-lucide', 'smartphone');
+        if (sidebar) { sidebar.classList.add('hidden'); sidebar.classList.remove('lg:flex'); }
+        if (bottomNav) bottomNav.classList.remove('hidden', 'lg:hidden');
+        if (label) label.textContent = 'Modo App';
+        if (icon) icon.setAttribute('data-lucide', 'smartphone');
       } else {
-        bottomNav.classList.add('hidden', 'lg:hidden');
-        sidebar.classList.remove('hidden');
-        sidebar.classList.add('lg:flex');
-        label.textContent = 'Modo PC';
-        icon.setAttribute('data-lucide', 'monitor');
+        if (bottomNav) { bottomNav.classList.add('hidden'); bottomNav.classList.add('lg:hidden'); }
+        if (sidebar && window.innerWidth >= 1024) { sidebar.classList.remove('hidden'); sidebar.classList.add('lg:flex'); }
+        if (label) label.textContent = 'Modo PC';
+        if (icon) icon.setAttribute('data-lucide', 'monitor');
       }
       refreshIcons();
     }
 
     function getModulosVisiveisUsuario() {
       const perfil = state.session?.perfil;
-      if (!perfil) return [MODULOS_CATALOGO[0]];
+      if (!perfil) return MODULOS_CATALOGO.slice(0, 1);
       if (perfil.id === 'DESENVOLVEDOR') return MODULOS_CATALOGO;
       const permitidos = perfil.modulosPermitidos || [];
       const ocultos = perfil.recursosOcultos || [];
@@ -2018,29 +2055,26 @@
       const visiveis = getModulosVisiveisUsuario();
       const sideList = document.getElementById('sidebarNavList');
       const bottomNav = document.getElementById('mobileBottomNav');
+      if (!sideList || !bottomNav) return;
 
       const grupos = ['Operação', 'Financeiro & Ativos', 'Administração'];
       sideList.innerHTML = grupos.map(grp => {
         const itens = visiveis.filter(m => m.group === grp);
         if (!itens.length) return '';
         return `
-          <div>
-            <div class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-400">${grp}</div>
-            <div class="space-y-1">
-              ${itens.map(m => {
-                const active = state.activeModule === m.id;
-                return `
-                  <button onclick="irParaModulo('${m.id}')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
-                    active
-                      ? 'bg-slate-900 text-white shadow-sm'
-                      : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900'
-                  }">
-                    <i data-lucide="${m.icon}" class="w-4 h-4 ${active ? 'text-blue-400' : 'text-slate-400'}"></i>
-                    <span>${m.label}</span>
-                  </button>
-                `;
-              }).join('')}
-            </div>
+          <div class="space-y-1">
+            <div class="px-3 text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1.5">${grp}</div>
+            ${itens.map(m => {
+              const active = state.activeModule === m.id;
+              return `
+                <button onclick="irParaModulo('${m.id}')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
+                  active ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                }">
+                  <i data-lucide="${m.icon}" class="w-4 h-4 ${active ? 'text-blue-400' : 'text-slate-400'}"></i>
+                  <span>${m.label}</span>
+                </button>
+              `;
+            }).join('')}
           </div>
         `;
       }).join('');
@@ -2048,20 +2082,24 @@
       bottomNav.innerHTML = visiveis.map(m => {
         const active = state.activeModule === m.id;
         return `
-          <button onclick="irParaModulo('${m.id}')" class="shrink-0 min-w-[68px] flex flex-col items-center justify-center py-2 px-2.5 rounded-xl text-[11px] font-semibold transition cursor-pointer ${
-            active
-              ? 'bg-slate-900 text-white shadow-sm'
-              : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100'
+          <button onclick="irParaModulo('${m.id}')" class="shrink-0 min-w-[64px] flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-[10px] font-semibold transition cursor-pointer ${
+            active ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-500 hover:bg-slate-100'
           }">
-            <i data-lucide="${m.icon}" class="w-4 h-4 ${active ? 'text-blue-400' : ''}"></i>
-            <span class="mt-1 truncate-single">${m.short}</span>
+            <i data-lucide="${m.icon}" class="w-4 h-4 ${active ? 'text-blue-400' : 'text-slate-500'}"></i>
+            <span class="mt-1 truncate-single">${m.short || m.label.split(' ')[0]}</span>
           </button>
         `;
       }).join('');
 
-      document.getElementById('sidebarToggleBtn').onclick = () => {
-        sideList.parentElement.classList.toggle('hidden');
-      };
+      const toggleBtn = document.getElementById('sidebarToggleBtn');
+      if (toggleBtn) {
+        toggleBtn.onclick = () => {
+          const sb = document.getElementById('desktopSidebar');
+          if (!sb) return;
+          sb.classList.toggle('hidden');
+          sb.classList.toggle('lg:flex');
+        };
+      }
       refreshIcons();
     }
 
@@ -2073,80 +2111,57 @@
       const target = document.getElementById('mod-' + modId);
       if (target) {
         target.classList.remove('hidden');
-        if (modId === 'modo_estrada') renderizarModoEstrada();
-        if (modId === 'diario_bordo') renderizarDiarioBordo();
-        if (modId === 'cotador') renderizarSimuladorViagem();
-        if (modId === 'fretes') renderizarFretes();
-        if (modId === 'abastecimentos') renderizarAbastecimentos();
-        if (modId === 'manutencao') renderizarManutencoes();
-        if (modId === 'caixa') renderizarFluxoCaixa();
-        if (modId === 'pneus') renderizarGestaoPneus();
-        if (modId === 'cadastros') renderizarCadastroAtual();
-        if (modId === 'usuarios') renderizarUsuariosEPerfis();
       } else {
         const cat = MODULOS_CATALOGO.find(m => m.id === modId);
-        const placeholderTitle = document.getElementById('placeholderTitle');
-        if (placeholderTitle) placeholderTitle.textContent = cat ? cat.label : modId;
-        document.getElementById('mod-placeholder')?.classList.remove('hidden');
+        document.getElementById('placeholderTitle').textContent = cat ? cat.label : modId;
+        document.getElementById('mod-placeholder').classList.remove('hidden');
       }
+
+      if (modId === 'diario_bordo') renderizarDiarioBordo();
+      if (modId === 'modo_estrada') renderizarModoEstrada();
+      if (modId === 'cotador') renderizarSimuladorViagem();
+      if (modId === 'fretes') renderizarFretes();
+      if (modId === 'abastecimentos') renderizarAbastecimentos();
+      if (modId === 'caixa') renderizarFluxoCaixa();
+      if (modId === 'pneus') renderizarGestaoPneus();
+      if (modId === 'manutencao') renderizarManutencoes();
+      if (modId === 'cadastros') renderizarCadastroAtual();
+      if (modId === 'usuarios') renderizarUsuariosEPerfis();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       refreshIcons();
     }
 
     function configurarSwipeNavegacao() {
       const area = document.getElementById('contentArea');
       const indicator = document.getElementById('pullUpHomeIndicator');
-      const pill = document.getElementById('pullUpHomePill');
       const circle = document.getElementById('pullUpProgressCircle');
       const label = document.getElementById('pullUpHomeLabel');
+      const pill = document.getElementById('pullUpHomePill');
       const arrow = document.getElementById('pullUpArrowIcon');
+      if (!area) return;
 
-      const DEAD_ZONE = 26;      // Zona morta inicial para evitar disparos ao rolar
-      const TRIGGER_DIST = 148;  // Distância necessária para confirmar o retorno
-      const CIRCUMFERENCE = 88;
+      let startX = 0, startY = 0, startedAtBottom = false, pullDistance = 0, vibrated = false;
+      const THRESHOLD = 145;
+      const DEADZONE = 28;
 
-      let startX = 0;
-      let startY = 0;
-      let startedAtBottom = false;
-      let isPullingUp = false;
-      let readyToTrigger = false;
-
-      const resetElasticPull = () => {
-        isPullingUp = false;
-        readyToTrigger = false;
+      const resetPullUI = () => {
         area.style.transition = 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
         area.style.transform = '';
         if (indicator) {
           indicator.classList.add('opacity-0', 'translate-y-4');
         }
-        if (circle) {
-          circle.style.strokeDashoffset = CIRCUMFERENCE;
-          circle.style.stroke = '#3b82f6';
-        }
-        if (pill) {
-          pill.className = 'px-4 py-2.5 rounded-full bg-slate-900/95 backdrop-blur-md text-white shadow-2xl border border-slate-700/80 flex items-center gap-3 transition-colors duration-150';
-        }
-        if (arrow) {
-          arrow.style.transform = 'rotate(0deg)';
-          arrow.classList.remove('text-emerald-400');
-          arrow.classList.add('text-blue-400');
-        }
-        if (label) {
-          label.textContent = 'Continue puxando para o Diário de Bordo';
-        }
-        setTimeout(() => {
-          if (!isPullingUp) area.style.transition = '';
-        }, 300);
+        pullDistance = 0;
+        vibrated = false;
       };
 
       area.addEventListener('touchstart', (e) => {
         if (e.target.closest('table, input, select, textarea, .no-swipe')) return;
         startX = e.touches[0].clientX;
         startY = e.touches[0].clientY;
-        const scrollPos = window.innerHeight + window.scrollY;
+        const scrollBottom = window.innerHeight + window.scrollY;
         const docHeight = document.documentElement.scrollHeight;
-        startedAtBottom = (docHeight - scrollPos) <= 12;
-        isPullingUp = false;
-        readyToTrigger = false;
+        startedAtBottom = (docHeight - scrollBottom) <= 12;
+        area.style.transition = 'none';
       }, { passive: true });
 
       area.addEventListener('touchmove', (e) => {
@@ -2154,57 +2169,33 @@
         const dx = e.touches[0].clientX - startX;
         const dy = e.touches[0].clientY - startY;
 
-        // Só ativa o efeito elástico se puxar para cima além da zona morta e predominar sobre o gesto horizontal
-        if (dy < -DEAD_ZONE && Math.abs(dy) > Math.abs(dx) * 1.6) {
-          isPullingUp = true;
-          const effectivePull = Math.abs(dy) - DEAD_ZONE;
-          const progress = Math.min(1, effectivePull / (TRIGGER_DIST - DEAD_ZONE));
+        if (dy < -DEADZONE && Math.abs(dy) > Math.abs(dx) * 1.4) {
+          const rawPull = Math.abs(dy) - DEADZONE;
+          pullDistance = rawPull;
+          const elasticOffset = Math.min(48, Math.pow(rawPull, 0.72));
+          area.style.transform = `translateY(-${elasticOffset}px)`;
 
-          // Resistência elástica amortecida na tela (máx ~42px)
-          const elasticOffset = Math.min(44, Math.pow(effectivePull, 0.72));
-          area.style.transition = 'none';
-          area.style.transform = `translateY(-${elasticOffset.toFixed(1)}px)`;
-
-          if (indicator) {
+          if (indicator && circle && label && pill && arrow) {
             indicator.classList.remove('opacity-0', 'translate-y-4');
-          }
-          if (circle) {
-            circle.style.strokeDashoffset = (CIRCUMFERENCE * (1 - progress)).toFixed(1);
-          }
+            const progress = Math.min(1, rawPull / THRESHOLD);
+            circle.style.strokeDashoffset = String(88 - (88 * progress));
 
-          const atingiuPonto = progress >= 1;
-          if (atingiuPonto && !readyToTrigger) {
-            readyToTrigger = true;
-            if (navigator.vibrate) navigator.vibrate(25);
-            if (circle) circle.style.stroke = '#10b981';
-            if (pill) {
-              pill.className = 'px-4 py-2.5 rounded-full bg-emerald-950/95 backdrop-blur-md text-white shadow-2xl border border-emerald-500/60 flex items-center gap-3 transition-colors duration-150';
-            }
-            if (arrow) {
-              arrow.style.transform = 'rotate(360deg)';
-              arrow.classList.remove('text-blue-400');
-              arrow.classList.add('text-emerald-400');
-            }
-            if (label) {
+            if (progress >= 1) {
+              circle.setAttribute('stroke', '#10b981');
+              pill.classList.add('border-emerald-500/80');
+              arrow.classList.add('text-emerald-400', 'scale-125');
               label.textContent = 'Solte para abrir Diário de Bordo';
-            }
-          } else if (!atingiuPonto && readyToTrigger) {
-            readyToTrigger = false;
-            if (circle) circle.style.stroke = '#3b82f6';
-            if (pill) {
-              pill.className = 'px-4 py-2.5 rounded-full bg-slate-900/95 backdrop-blur-md text-white shadow-2xl border border-slate-700/80 flex items-center gap-3 transition-colors duration-150';
-            }
-            if (arrow) {
-              arrow.style.transform = 'rotate(0deg)';
-              arrow.classList.remove('text-emerald-400');
-              arrow.classList.add('text-blue-400');
-            }
-            if (label) {
+              if (!vibrated && navigator.vibrate) {
+                navigator.vibrate(25);
+                vibrated = true;
+              }
+            } else {
+              circle.setAttribute('stroke', '#3b82f6');
+              pill.classList.remove('border-emerald-500/80');
+              arrow.classList.remove('text-emerald-400', 'scale-125');
               label.textContent = 'Continue puxando para o Diário de Bordo';
             }
           }
-        } else if (isPullingUp && dy >= -DEAD_ZONE) {
-          resetElasticPull();
         }
       }, { passive: true });
 
@@ -2212,14 +2203,12 @@
         if (!startX) return;
         const dx = e.changedTouches[0].clientX - startX;
         const dy = e.changedTouches[0].clientY - startY;
-        const shouldReturnHome = isPullingUp && readyToTrigger;
-
+        const triggeredHome = startedAtBottom && state.activeModule !== 'diario_bordo' && pullDistance >= THRESHOLD;
+        resetPullUI();
         startX = 0;
-        if (isPullingUp) {
-          resetElasticPull();
-          if (shouldReturnHome && state.activeModule !== 'diario_bordo') {
-            irParaModulo('diario_bordo');
-          }
+
+        if (triggeredHome) {
+          irParaModulo('diario_bordo');
           return;
         }
 
@@ -2230,16 +2219,11 @@
           if (dx > 0 && idx > 0) irParaModulo(mods[idx - 1].id);
         }
       }, { passive: true });
-
-      area.addEventListener('touchcancel', () => {
-        startX = 0;
-        if (isPullingUp) resetElasticPull();
-      }, { passive: true });
     }
 
     /**
      * =======================================================================
-     * DIÁRIO DE BORDO & ALERTAS
+     * DIÁRIO DE BORDO & ALERTAS DE DOCUMENTOS
      * =======================================================================
      */
     function abrirUltimoFreteHero() {
@@ -2255,56 +2239,73 @@
     }
 
     function renderizarDiarioBordo() {
-      document.getElementById('kpiVeiculos').textContent = (state.db.veiculos || []).length;
-      document.getElementById('kpiRotas').textContent = (state.db.rotas || []).length;
-      document.getElementById('kpiClientes').textContent = (state.db.clientes || []).length;
-
+      const veics = state.db.veiculos || [];
+      const rotas = state.db.rotas || [];
+      const clis = state.db.clientes || [];
       const fretes = state.db.fretes || [];
-      const agendados = fretes.filter(f => f.Status_Viagem === 'Cotação' || f.Status_Viagem === 'Em Andamento');
-      const concluidos = fretes.filter(f => f.Status_Viagem === 'Concluído');
-      const faturamento = concluidos.reduce((acc, f) => acc + Number(f.Valor_Frete || 0), 0);
 
-      const kpiAg = document.getElementById('kpiAgendadosDiario');
+      const kpiVeic = document.getElementById('kpiVeiculos');
+      if (kpiVeic) kpiVeic.textContent = veics.length;
+      const kpiRot = document.getElementById('kpiRotas');
+      if (kpiRot) kpiRot.textContent = rotas.length;
+      const kpiCli = document.getElementById('kpiClientes');
+      if (kpiCli) kpiCli.textContent = clis.length;
+
+      const fatValidado = fretes
+        .filter(f => f.Status_Viagem === 'Concluído' || f.Status_Recebimento === 'Recebido')
+        .reduce((acc, f) => acc + Number(f.Valor_Frete || 0), 0);
       const kpiFat = document.getElementById('kpiFaturamentoDiario');
-      if (kpiAg) kpiAg.textContent = agendados.length;
-      if (kpiFat) kpiFat.textContent = formatarMoeda(faturamento);
+      if (kpiFat) kpiFat.textContent = formatarMoeda(fatValidado);
 
-      const heroBody = document.getElementById('heroUltimoFreteBody');
-      if (heroBody && fretes.length) {
-        const ult = fretes[fretes.length - 1];
-        const veic = (state.db.veiculos || []).find(v => v.ID_Veiculo === ult.ID_Veiculo);
-        heroBody.innerHTML = `
-          <div>
-            <div class="text-lg sm:text-xl font-bold text-white tracking-tight">${ult.Origem_Destino || 'Rota não informada'}</div>
-            <div class="text-xs text-slate-300 mt-1 flex flex-wrap items-center gap-2">
-              <span class="px-2 py-0.5 rounded bg-white/10 font-semibold">${ult.Status_Viagem}</span>
-              <span>• ${Number(ult.KM_Real || ult.KM_Previsto || 0).toLocaleString('pt-BR')} km</span>
-              ${veic ? `<span>• ${veic.Placa}</span>` : ''}
-            </div>
-          </div>
-          <div class="sm:text-right shrink-0">
-            <div class="text-xs text-slate-400">Valor do Frete</div>
-            <div class="text-2xl font-mono-num font-bold text-emerald-400">${formatarMoeda(ult.Valor_Frete)}</div>
-          </div>
-        `;
+      const agendados = fretes.filter(f => f.Status_Viagem === 'Cotação' || f.Status_Viagem === 'Em Andamento');
+      const kpiAg = document.getElementById('kpiAgendadosDiario');
+      if (kpiAg) kpiAg.textContent = agendados.length;
+
+      const emCurso = fretes.find(f => f.Status_Viagem === 'Em Andamento');
+      const resumoDia = document.getElementById('diarioResumoDiaBody');
+      if (resumoDia) {
+        if (emCurso) {
+          resumoDia.innerHTML = `
+            <div class="text-sm font-bold text-emerald-700">Em trânsito: ${emCurso.Origem_Destino}</div>
+            <p class="text-xs text-slate-500 mt-1">Saída: ${emCurso.Data_Carregamento || '-'} • Previsto: ${emCurso.KM_Previsto || 0} km</p>
+          `;
+        } else if (agendados.length) {
+          resumoDia.innerHTML = `
+            <div class="text-sm font-bold text-slate-900">Próximo: ${agendados[0].Origem_Destino}</div>
+            <p class="text-xs text-slate-500 mt-1">Carregamento previsto: ${agendados[0].Data_Carregamento || '-'}</p>
+          `;
+        } else {
+          resumoDia.innerHTML = `
+            <div class="text-sm font-semibold text-slate-900">Nenhuma viagem em trânsito no momento</div>
+            <p class="text-xs text-slate-500 mt-1">Os embarques agendados e próximos carregamentos aparecerão aqui.</p>
+          `;
+        }
       }
 
-      const resumoBody = document.getElementById('diarioResumoDiaBody');
-      if (resumoBody) {
-        const emCurso = fretes.find(f => f.Status_Viagem === 'Em Andamento');
-        const prox = fretes.find(f => f.Status_Viagem === 'Cotação');
-        if (emCurso) {
-          resumoBody.innerHTML = `
-            <div onclick="irParaModulo('fretes'); abrirGavetaFrete('${emCurso.ID_Frete}')" class="cursor-pointer group">
-              <div class="text-sm font-bold text-emerald-700 group-hover:underline">Em trânsito: ${emCurso.Origem_Destino}</div>
-              <p class="text-xs text-slate-500 mt-1">Clique para acompanhar pedágios, custos ou encerrar viagem.</p>
+      const heroBody = document.getElementById('heroUltimoFreteBody');
+      if (heroBody) {
+        if (fretes.length) {
+          const ult = fretes[fretes.length - 1];
+          const veic = veics.find(v => v.ID_Veiculo === ult.ID_Veiculo);
+          heroBody.innerHTML = `
+            <div>
+              <div class="text-lg sm:text-xl font-bold text-white tracking-tight">${ult.Origem_Destino || 'Viagem'}</div>
+              <div class="text-xs text-slate-300 mt-1">${ult.Data_Carregamento || '-'} • ${Number(ult.KM_Real || ult.KM_Previsto || 0)} km ${veic ? '• ' + veic.Placa : ''} • ${ult.Status_Viagem}</div>
+            </div>
+            <div class="sm:text-right shrink-0">
+              <div class="text-xs text-slate-400">Receita do Frete</div>
+              <div class="text-2xl font-mono-num font-bold text-emerald-400">${formatarMoeda(ult.Valor_Frete)}</div>
             </div>
           `;
-        } else if (prox) {
-          resumoBody.innerHTML = `
-            <div onclick="irParaModulo('fretes'); abrirGavetaFrete('${prox.ID_Frete}')" class="cursor-pointer group">
-              <div class="text-sm font-bold text-blue-700 group-hover:underline">Próximo embarque: ${prox.Origem_Destino}</div>
-              <p class="text-xs text-slate-500 mt-1">Data prevista: ${prox.Data_Carregamento || 'A definir'} • Clique para abrir.</p>
+        } else {
+          heroBody.innerHTML = `
+            <div>
+              <div class="text-lg sm:text-xl font-bold text-white tracking-tight">Aguardando primeiro lançamento</div>
+              <div class="text-xs text-slate-400 mt-1">Cadastre veículos e rotas ou lance um frete agora</div>
+            </div>
+            <div class="sm:text-right shrink-0">
+              <div class="text-xs text-slate-400">Receita do Frete</div>
+              <div class="text-2xl font-mono-num font-bold text-emerald-400">R$ 0,00</div>
             </div>
           `;
         }
@@ -2314,35 +2315,24 @@
       const alertas = calcularAlertasDocumentos(diasLimite);
       const box = document.getElementById('alertasList');
       const pill = document.getElementById('alertasCountPill');
-      pill.textContent = `${alertas.length} alerta(s)`;
-
-      if (!alertas.length) {
-        box.innerHTML = `
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-100 text-slate-500 flex items-center gap-2.5">
-            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500 shrink-0"></i>
-            <span>Todos os documentos monitorados estão em conformidade para os próximos ${diasLimite} dias.</span>
-          </div>
-        `;
-        refreshIcons();
-        return;
+      if (pill) pill.textContent = `${alertas.length} alerta(s)`;
+      if (box) {
+        if (!alertas.length) {
+          box.innerHTML = `<div class="p-3 rounded-xl bg-slate-50 text-slate-500">Todos os documentos monitorados estão em conformidade para os próximos ${diasLimite} dias.</div>`;
+        } else {
+          box.innerHTML = alertas.map(a => `
+            <div onclick="irParaModulo('cadastros')" class="p-3 rounded-xl border flex items-center justify-between gap-2 cursor-pointer ${
+              a.critico ? 'bg-red-50 border-red-200 text-red-800' : 'bg-amber-50 border-amber-200 text-amber-800'
+            }">
+              <div>
+                <span class="font-bold">${a.critico ? 'VENCIDO' : 'VENCE EM ' + a.dias + 'D'}:</span>
+                <span>${a.titulo}</span>
+              </div>
+              <span class="text-[11px] font-mono-num font-semibold">${a.data}</span>
+            </div>
+          `).join('');
+        }
       }
-
-      box.innerHTML = alertas.map(a => `
-        <div onclick="irParaModulo('cadastros')" class="p-3.5 rounded-xl border flex items-center justify-between gap-2 cursor-pointer transition ${
-          a.critico
-            ? 'bg-red-50/80 border-red-200 text-red-900 hover:bg-red-100/70'
-            : 'bg-amber-50/80 border-amber-200 text-amber-900 hover:bg-amber-100/70'
-        }">
-          <div class="flex items-center gap-2.5">
-            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase ${
-              a.critico ? 'bg-red-600 text-white' : 'bg-amber-500 text-white'
-            }">${a.critico ? 'Vencido' : a.dias + 'd'}</span>
-            <span class="font-medium">${a.titulo}</span>
-          </div>
-          <span class="text-[11px] font-mono-num font-semibold">${a.data}</span>
-        </div>
-      `).join('');
-      refreshIcons();
     }
 
     function calcularAlertasDocumentos(diasLimite) {
@@ -2352,7 +2342,7 @@
 
       const checarData = (dataStr, titulo) => {
         if (!dataStr) return;
-        const dt = new Date(dataStr + 'T00:00:00');
+        const dt = new Date(String(dataStr).slice(0, 10) + 'T00:00:00');
         if (isNaN(dt.getTime())) return;
         const diffDias = Math.ceil((dt - hoje) / (1000 * 60 * 60 * 24));
         if (diffDias <= diasLimite) {
@@ -2374,57 +2364,11 @@
         checarData(v.Venc_AET, `${label} — AET`);
       });
 
-      (state.db.organizacoes || []).forEach(o => {
-        const label = `Empresa ${o.Nome_Fantasia || o.Razao_Social}`;
-        checarData(o.Venc_RNTRC, `${label} — RNTRC`);
-        checarData(o.Venc_Cert_Digital, `${label} — Certificado e-CNPJ`);
-        checarData(o.Venc_Apolice_RCTRC, `${label} — Apólice RCTR-C`);
-        checarData(o.Venc_Apolice_RCDC, `${label} — Apólice RC-DC`);
-        checarData(o.Venc_Apolice_RCV, `${label} — Apólice RC-V`);
-        checarData(o.Venc_Certidoes, `${label} — Certidões`);
-      });
-
-      // Alertas de documentos de motoristas (CNH, Toxicológico, MOPP)
       (state.db.usuarios || []).forEach(m => {
-        if (m.Status === 'Inativo') return;
         const label = `Motorista ${m.Nome}`;
-        checarData(m.Venc_CNH, `${label} — CNH (${m.Categoria_CNH || 'Doc'})`);
-        checarData(m.Venc_Toxicologico, `${label} — Exame Toxicológico`);
-        checarData(m.Venc_MOPP, `${label} — Curso MOPP`);
-      });
-
-      // Alertas de próxima troca de óleo / manutenção preventiva por KM
-      (state.db.manutencoes || []).forEach(m => {
-        const kmProx = Number(m.KM_Proxima_Troca || 0);
-        if (!kmProx) return;
-        const veic = (state.db.veiculos || []).find(v => v.ID_Veiculo === m.ID_Veiculo);
-        if (!veic) return;
-        const kmAtual = Number(veic.Hodometro_Atual || 0);
-        const faltam = kmProx - kmAtual;
-        if (faltam <= 1500) {
-          lista.push({
-            titulo: `Veículo ${veic.Placa} — ${m.Categoria}: ${m.Descricao} (${faltam <= 0 ? 'VENCIDA POR KM' : 'faltam ' + faltam.toLocaleString('pt-BR') + ' km'})`,
-            data: `${kmProx.toLocaleString('pt-BR')} km`,
-            dias: faltam <= 0 ? -1 : 5,
-            critico: faltam <= 0
-          });
-        }
-      });
-
-      // Alertas de rodízio de pneus atingido
-      (state.db.pneus || []).forEach(p => {
-        if (p.Status_Atual !== 'Em Uso' || !Number(p.Intervalo_Rodizio_KM)) return;
-        const veic = (state.db.veiculos || []).find(v => v.ID_Veiculo === p.ID_Veiculo_Atual);
-        if (!veic) return;
-        const kmDesdeRodizio = Number(veic.Hodometro_Atual || 0) - Number(p.KM_Ultimo_Rodizio || 0);
-        if (kmDesdeRodizio >= Number(p.Intervalo_Rodizio_KM)) {
-          lista.push({
-            titulo: `Pneu #${p.Codigo_Fogo} (${veic.Placa} • ${p.Posicao_Atual}) — Rodízio atingido (${kmDesdeRodizio.toLocaleString('pt-BR')} km rodados)`,
-            data: `Rodízio ${Number(p.Intervalo_Rodizio_KM).toLocaleString('pt-BR')} km`,
-            dias: 0,
-            critico: false
-          });
-        }
+        checarData(m.Venc_CNH, `${label} — CNH`);
+        checarData(m.Venc_Toxicologico, `${label} — Toxicológico`);
+        checarData(m.Venc_MOPP, `${label} — MOPP`);
       });
 
       return lista;
@@ -2432,14 +2376,14 @@
 
     /**
      * =======================================================================
-     * MÓDULO DE CADASTROS
+     * MÓDULO DE CADASTROS (VEÍCULOS, MOTORISTAS, CLIENTES, ROTAS)
      * =======================================================================
      */
     function trocarSubabaCadastro(tab) {
       state.activeCadastroTab = tab;
       document.querySelectorAll('.cad-tab').forEach(btn => {
         const active = btn.dataset.subtab === tab;
-        btn.className = `cad-tab px-4 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${
+        btn.className = `cad-tab px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer ${
           active ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
         }`;
       });
@@ -2451,142 +2395,180 @@
       if (!box) return;
       const tab = state.activeCadastroTab;
 
-      if (tab === 'rotas') {
-        const rotas = state.db.rotas || [];
-        if (!rotas.length) {
-          box.innerHTML = `<p class="text-xs text-slate-500 py-4 text-center">Nenhuma rota cadastrada. Clique em <strong>Novo Registro</strong> para adicionar.</p>`;
-          return;
-        }
-        box.innerHTML = `<div class="divide-y divide-slate-100">` + rotas.map(r => {
-          const open = state.expandedRouteId === r.ID_Rota;
-          return `
-            <div class="py-3">
-              <button onclick="toggleRotaDetalhe('${r.ID_Rota}')" class="w-full text-left flex items-center justify-between font-bold text-sm text-slate-900 py-1 hover:text-blue-600 transition cursor-pointer">
-                <span>${r.Nome_Rota}</span>
-                <i data-lucide="${open ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4 text-slate-400"></i>
-              </button>
-              ${open ? `
-                <div class="mt-3 p-4 rounded-2xl bg-slate-50 border border-slate-200/70 text-xs text-slate-700 space-y-2.5">
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <div><span class="text-slate-400">Origem:</span> <strong>${r.Origem || '-'}</strong></div>
-                    <div><span class="text-slate-400">Destino:</span> <strong>${r.Destino || '-'}</strong></div>
-                    <div><span class="text-slate-400">Distância:</span> <strong class="font-mono-num">${r.KM_Total || 0} km</strong></div>
-                    <div><span class="text-slate-400">Pedágio Base:</span> <strong class="font-mono-num">R$ ${Number(r.Pedagio_Base || 0).toFixed(2)}</strong></div>
-                    <div><span class="text-slate-400">Tipo de Carga:</span> <strong>${r.Tipo_Carga || '-'}</strong></div>
-                    <div><span class="text-slate-400">Diesel Est.:</span> <strong class="font-mono-num">${r.Diesel_Estimado_L || 0} L</strong></div>
-                  </div>
-                  ${r.Observacoes ? `<div class="text-slate-600"><span class="text-slate-400">Obs.:</span> ${r.Observacoes}</div>` : ''}
-                  <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-200/70">
-                    <button onclick="incluirRotaEmFretes('${r.ID_Rota}')" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold cursor-pointer">Incluir em Fretes</button>
-                    <button onclick="abrirModalRotaCadastro('${r.ID_Rota}')" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold cursor-pointer">Editar</button>
-                    <button onclick="duplicarRotaCadastro('${r.ID_Rota}')" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-semibold cursor-pointer">Duplicar</button>
-                    <button onclick="excluirCadastroSeguranca('rotas','Rotas','ID_Rota','${r.ID_Rota}')" class="px-3 py-1.5 rounded-lg border border-red-200 bg-white hover:bg-red-50 text-red-700 font-semibold cursor-pointer">Excluir</button>
-                  </div>
-                </div>
-              ` : ''}
+      if (tab === 'veiculos') {
+        const items = state.db.veiculos || [];
+        box.innerHTML = items.length ? items.map(v => `
+          <div class="py-3 border-b border-slate-100 last:border-0 flex items-center justify-between gap-3">
+            <div onclick="abrirModalVeiculoCadastro('${v.ID_Veiculo}')" class="flex items-center gap-3 min-w-0 cursor-pointer flex-1">
+              ${v.Foto_URL ? `<img src="${v.Foto_URL}" class="w-11 h-11 rounded-xl object-cover border border-slate-200 shrink-0" />` : `<div class="w-11 h-11 rounded-xl bg-slate-100 flex items-center justify-center text-slate-500 shrink-0"><i data-lucide="truck" class="w-5 h-5"></i></div>`}
+              <div class="min-w-0">
+                <div class="font-bold text-sm text-slate-900 truncate-single">${v.Placa || 'Sem Placa'} • ${v.Tipo_Veiculo || ''}</div>
+                <div class="text-xs text-slate-500 truncate-single">${v.Modelo || ''} • Carregado: ${v.Eixos_Carregado || 0} eixos / Vazio: ${v.Eixos_Vazio || 0} eixos • Hod.: ${Number(v.Hodometro_Atual || 0).toLocaleString('pt-BR')} km</div>
+              </div>
             </div>
-          `;
-        }).join('') + `</div>`;
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full ${v.Status === 'Inativo' ? 'bg-slate-100 text-slate-600' : 'bg-emerald-50 text-emerald-700'}">${v.Status || 'Ativo'}</span>
+              <button onclick="abrirModalVeiculoCadastro('${v.ID_Veiculo}')" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600 cursor-pointer" title="Editar"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
+              <button onclick="excluirCadastroSeguranca('veiculos','Veiculos','ID_Veiculo','${v.ID_Veiculo}')" class="p-1.5 rounded-lg hover:bg-red-50 text-red-600 cursor-pointer" title="Excluir / Inativar"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </div>
+          </div>
+        `).join('') : `<p class="text-xs text-slate-500">Nenhum veículo cadastrado.</p>`;
         refreshIcons();
         return;
       }
 
-      if (tab === 'veiculos') {
-        const items = state.db.veiculos || [];
-        box.innerHTML = items.length ? `<div class="divide-y divide-slate-100">` + items.map(v => `
-          <div onclick="abrirModalVeiculoCadastro('${v.ID_Veiculo}')" class="py-3.5 px-2 rounded-xl hover:bg-slate-50/80 transition flex items-center justify-between gap-3 cursor-pointer">
-            <div class="flex items-center gap-3.5 min-w-0">
-              ${v.Foto_URL
-                ? `<img src="${v.Foto_URL}" class="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0" />`
-                : `<div class="w-12 h-12 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center shrink-0"><i data-lucide="truck" class="w-5 h-5"></i></div>`}
+      if (tab === 'motoristas') {
+        const items = (state.db.usuarios || []).filter(u => u.Perfil_ID !== 'DESENVOLVEDOR');
+        box.innerHTML = items.length ? items.map(m => `
+          <div class="py-3 border-b border-slate-100 last:border-0 flex items-center justify-between gap-3">
+            <div onclick="abrirModalMotoristaCadastro('${m.ID_Motorista}')" class="flex items-center gap-3 min-w-0 cursor-pointer flex-1">
+              ${m.Foto_URL ? `<img src="${m.Foto_URL}" class="w-11 h-11 rounded-xl object-cover border border-slate-200 shrink-0" />` : `<div class="w-11 h-11 rounded-xl bg-slate-100 flex items-center justify-center text-slate-500 shrink-0"><i data-lucide="user" class="w-5 h-5"></i></div>`}
               <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                  <span class="font-mono-num font-bold text-sm text-slate-900">${v.Placa || 'SEM PLACA'}</span>
-                  <span class="text-xs font-medium text-slate-500">• ${v.Tipo_Veiculo || ''}</span>
-                </div>
-                <div class="text-xs text-slate-500 mt-0.5 truncate-single">
-                  ${v.Modelo || ''} • Carregado: ${v.Eixos_Carregado || 0} eixos / Vazio: ${v.Eixos_Vazio || 0} eixos • Hod.: <span class="font-mono-num">${Number(v.Hodometro_Atual || 0).toLocaleString('pt-BR')} km</span>
-                </div>
+                <div class="font-bold text-sm text-slate-900 truncate-single">${m.Nome} <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600">${m.Perfil_ID || 'MOTORISTA'}</span></div>
+                <div class="text-xs text-slate-500 truncate-single">CPF: ${m.CPF || '-'} • Tel: ${m.Telefone || '-'} ${m.Venc_CNH ? '• CNH: ' + m.Venc_CNH : ''}</div>
               </div>
             </div>
-            <div class="flex items-center gap-2 shrink-0" onclick="event.stopPropagation()">
-              <span class="hidden sm:inline-block text-[11px] font-bold px-2.5 py-1 rounded-full ${v.Status === 'Inativo' ? 'bg-slate-100 text-slate-600' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">${v.Status || 'Ativo'}</span>
-              <button onclick="abrirModalVeiculoCadastro('${v.ID_Veiculo}')" class="p-2 rounded-lg hover:bg-slate-200/70 text-slate-600 cursor-pointer" title="Editar veículo">
-                <i data-lucide="edit-3" class="w-4 h-4"></i>
-              </button>
-              <button onclick="excluirCadastroSeguranca('veiculos','Veiculos','ID_Veiculo','${v.ID_Veiculo}')" class="p-2 rounded-lg hover:bg-red-100 text-red-600 cursor-pointer" title="Excluir veículo">
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
-              </button>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full ${m.Status === 'Inativo' ? 'bg-slate-100 text-slate-600' : 'bg-emerald-50 text-emerald-700'}">${m.Status || 'Ativo'}</span>
+              <button onclick="abrirModalMotoristaCadastro('${m.ID_Motorista}')" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600 cursor-pointer" title="Editar"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
+              <button onclick="excluirCadastroSeguranca('usuarios','Motoristas','ID_Motorista','${m.ID_Motorista}')" class="p-1.5 rounded-lg hover:bg-red-50 text-red-600 cursor-pointer" title="Excluir / Inativar"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
             </div>
           </div>
-        `).join('') + `</div>` : `<p class="text-xs text-slate-500 py-4 text-center">Nenhum veículo cadastrado na frota.</p>`;
+        `).join('') : `<p class="text-xs text-slate-500">Nenhum motorista cadastrado. Clique em <strong>+ Novo Registro</strong> para adicionar.</p>`;
         refreshIcons();
         return;
       }
 
       if (tab === 'clientes') {
         const items = state.db.clientes || [];
-        box.innerHTML = items.length ? `<div class="divide-y divide-slate-100">` + items.map(c => `
-          <div onclick="abrirModalClienteCadastro('${c.ID_Cliente}')" class="py-3.5 px-2 rounded-xl hover:bg-slate-50/80 transition flex items-center justify-between gap-3 cursor-pointer">
-            <div class="min-w-0">
-              <div class="font-bold text-sm text-slate-900 truncate-single">${c.Apelido || c.Razao_Social} <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600 ml-1">${c.Tipo_Pessoa || 'PJ'}</span></div>
-              <div class="text-xs text-slate-500 mt-0.5 truncate-single">${c.Cidade || ''}${c.UF ? '/' + c.UF : ''} • Carga padrão: ${c.Tipo_Carga_Padrao || '-'}</div>
+        box.innerHTML = items.length ? items.map(c => `
+          <div class="py-3 border-b border-slate-100 last:border-0 flex items-center justify-between gap-2">
+            <div onclick="abrirModalClienteCadastro('${c.ID_Cliente}')" class="cursor-pointer flex-1 min-w-0">
+              <div class="font-bold text-sm text-slate-900 truncate-single">${c.Apelido || c.Razao_Social} <span class="text-xs font-normal text-slate-500">(${c.Tipo_Pessoa || 'PJ'})</span></div>
+              <div class="text-xs text-slate-500 truncate-single">${c.Cidade || ''}/${c.UF || ''} • Carga: ${c.Tipo_Carga_Padrao || '-'}</div>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
-              <button onclick="abrirModalClienteCadastro('${c.ID_Cliente}')" class="p-2 rounded-lg hover:bg-slate-200/70 text-slate-600 cursor-pointer" title="Editar cliente">
-                <i data-lucide="edit-3" class="w-4 h-4"></i>
-              </button>
-              <button onclick="excluirCadastroSeguranca('clientes','Clientes','ID_Cliente','${c.ID_Cliente}')" class="p-2 rounded-lg hover:bg-red-100 text-red-600 cursor-pointer" title="Excluir cliente">
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
-              </button>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="abrirModalClienteCadastro('${c.ID_Cliente}')" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600 cursor-pointer"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
+              <button onclick="excluirCadastroSeguranca('clientes','Clientes','ID_Cliente','${c.ID_Cliente}')" class="p-1.5 rounded-lg hover:bg-red-50 text-red-600 cursor-pointer"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
             </div>
           </div>
-        `).join('') + `</div>` : `<p class="text-xs text-slate-500 py-4 text-center">Nenhum cliente cadastrado.</p>`;
+        `).join('') : `<p class="text-xs text-slate-500">Nenhum cliente cadastrado.</p>`;
         refreshIcons();
         return;
       }
 
-      if (tab === 'motoristas') {
-        const isDev = state.session?.perfil?.id === 'DESENVOLVEDOR';
-        const items = (state.db.usuarios || []).filter(u => isDev || u.Perfil_ID !== 'DESENVOLVEDOR');
-        box.innerHTML = items.length ? `<div class="divide-y divide-slate-100">` + items.map(m => {
-          const veic = (state.db.veiculos || []).find(v => v.ID_Veiculo === m.ID_Veiculo_Padrao);
+      if (tab === 'rotas') {
+        const rotas = state.db.rotas || [];
+        if (!rotas.length) {
+          box.innerHTML = `<p class="text-xs text-slate-500">Nenhuma rota cadastrada. Clique em <strong>+ Novo Registro</strong> para adicionar.</p>`;
+          return;
+        }
+        box.innerHTML = `<div class="divide-y divide-slate-100">` + rotas.map(r => {
+          const open = state.expandedRouteId === r.ID_Rota;
           return `
-            <div onclick="abrirModalMotoristaCadastro('${m.ID_Motorista}')" class="py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50/80 px-2 rounded-xl transition cursor-pointer">
-              <div class="flex items-center gap-3.5 min-w-0">
-                ${m.Foto_URL
-                  ? `<img src="${m.Foto_URL}" class="w-11 h-11 rounded-xl object-cover border border-slate-200 shrink-0" />`
-                  : `<div class="w-11 h-11 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0"><i data-lucide="user" class="w-5 h-5"></i></div>`}
-                <div class="min-w-0">
-                  <div class="flex items-center gap-2">
-                    <span class="font-bold text-sm text-slate-900 truncate-single">${m.Nome}</span>
-                    <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">${m.Perfil_ID || 'MOTORISTA'}</span>
-                  </div>
-                  <div class="text-xs text-slate-500 mt-0.5 truncate-single">
-                    ${m.CPF ? `CPF: <span class="font-mono-num">${m.CPF}</span> • ` : ''}
-                    ${m.Categoria_CNH ? `CNH ${m.Categoria_CNH}${m.Venc_CNH ? ' (venc. ' + m.Venc_CNH.split('-').reverse().join('/') + ')' : ''} • ` : ''}
-                    ${m.Venc_Toxicologico ? `Toxicológico venc. ${m.Venc_Toxicologico.split('-').reverse().join('/')} • ` : ''}
-                    ${veic ? `Veículo: ${veic.Placa}` : 'Clique para editar dados / documentos'}
+            <div class="py-2.5">
+              <button onclick="toggleRotaDetalhe('${r.ID_Rota}')" class="w-full text-left flex items-center justify-between font-semibold text-sm text-slate-900 py-1 cursor-pointer">
+                <span>${r.Nome_Rota}</span>
+                <span class="text-xs text-slate-400">${open ? '▲' : '▼'}</span>
+              </button>
+              ${open ? `
+                <div class="mt-2 p-3 rounded-xl bg-slate-50 text-xs text-slate-700 space-y-2">
+                  <div><strong>Origem → Destino:</strong> ${r.Origem || '-'} → ${r.Destino || '-'}</div>
+                  <div><strong>KM Total:</strong> ${r.KM_Total || 0} km | <strong>Pedágio Base:</strong> ${formatarMoeda(r.Pedagio_Base)} | <strong>Diesel Est.:</strong> ${r.Diesel_Estimado_L || 0} L</div>
+                  <div><strong>Tipo de Carga:</strong> ${r.Tipo_Carga || '-'}</div>
+                  ${r.Observacoes ? `<div><strong>Obs.:</strong> ${r.Observacoes}</div>` : ''}
+                  <div class="flex flex-wrap gap-2 pt-1">
+                    <button onclick="incluirRotaEmFretes('${r.ID_Rota}')" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white font-semibold cursor-pointer">Incluir em Fretes</button>
+                    <button onclick="abrirModalRotaCadastro('${r.ID_Rota}')" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-semibold cursor-pointer">Editar</button>
+                    <button onclick="duplicarRotaCadastro('${r.ID_Rota}')" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 font-semibold cursor-pointer">Duplicar</button>
+                    <button onclick="excluirCadastroSeguranca('rotas','Rotas','ID_Rota','${r.ID_Rota}')" class="px-2.5 py-1 rounded-lg border border-red-200 bg-white text-red-700 font-semibold cursor-pointer">Excluir</button>
                   </div>
                 </div>
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
-                <span class="hidden sm:inline-block text-[11px] font-bold px-2.5 py-1 rounded-full ${m.Status === 'Inativo' ? 'bg-slate-100 text-slate-600' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">${m.Status || 'Ativo'}</span>
-                <button onclick="abrirModalMotoristaCadastro('${m.ID_Motorista}')" class="p-2 rounded-lg hover:bg-slate-200/70 text-slate-600 cursor-pointer" title="Editar motorista">
-                  <i data-lucide="edit-3" class="w-4 h-4"></i>
-                </button>
-                ${m.Perfil_ID !== 'DESENVOLVEDOR' ? `
-                  <button onclick="excluirCadastroSeguranca('usuarios','Motoristas','ID_Motorista','${m.ID_Motorista}')" class="p-2 rounded-lg hover:bg-red-100 text-red-600 cursor-pointer" title="Excluir motorista">
-                    <i data-lucide="trash-2" class="w-4 h-4"></i>
-                  </button>
-                ` : ''}
-              </div>
+              ` : ''}
             </div>
           `;
-        }).join('') + `</div>` : `<p class="text-xs text-slate-500 py-4 text-center">Nenhum motorista cadastrado. Clique em <strong>Novo Registro</strong> para adicionar apenas pelo nome ou ficha completa.</p>`;
-        refreshIcons();
-        return;
+        }).join('') + `</div>`;
       }
+    }
+
+    function abrirModalVeiculoCadastro(veiculoId = null) {
+      const existente = veiculoId ? (state.db.veiculos || []).find(v => v.ID_Veiculo === veiculoId) : null;
+      const carretas = (state.db.veiculos || []).filter(v => v.Tipo_Veiculo === 'Semirreboque' && v.ID_Veiculo !== veiculoId);
+      const body = document.getElementById('modalBody');
+      const footer = document.getElementById('modalFooter');
+      document.getElementById('modalTitle').textContent = existente ? `Editar Veículo — ${existente.Placa}` : 'Novo Veículo';
+
+      body.innerHTML = `
+        <input type="hidden" id="f_veic_edit_id" value="${existente ? existente.ID_Veiculo : ''}" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Tipo de Veículo</label>
+            <select id="f_tipo_veic" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs">
+              ${['Cavalo Mecânico', 'Semirreboque', 'Toco', 'Truck', 'Bitruck'].map(t => `<option ${existente?.Tipo_Veiculo === t ? 'selected' : ''}>${t}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Placa</label>
+            <input id="f_placa" type="text" value="${existente?.Placa || ''}" placeholder="ABC-1D23" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num uppercase" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Modelo</label>
+            <input id="f_modelo" type="text" value="${existente?.Modelo || ''}" placeholder="Ex.: Volvo FH 540" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Tipo de Implemento</label>
+            <input id="f_implemento" type="text" value="${existente?.Tipo_Implemento || ''}" placeholder="Sider, Baú, Graneleiro..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Eixos (Carregado: 2 a 6)</label>
+            <input id="f_eixos_car" type="number" min="2" max="6" value="${existente?.Eixos_Carregado ?? 6}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Eixos (Vazio / Suspensos)</label>
+            <input id="f_eixos_vaz" type="number" min="2" max="6" value="${existente?.Eixos_Vazio ?? 2}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Hodômetro Atual (km)</label>
+            <input id="f_hodo" type="number" value="${existente?.Hodometro_Atual ?? 0}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Média Base (km/L)</label>
+            <input id="f_media" type="number" step="0.1" value="${existente?.Media_Base_KmL ?? 2.5}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Acoplar Semirreboque (opcional)</label>
+            <select id="f_acoplado" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs">
+              <option value="">Nenhum acoplado</option>
+              ${carretas.map(c => `<option value="${c.ID_Veiculo}" ${existente?.ID_Conjunto_Acoplado === c.ID_Veiculo ? 'selected' : ''}>${c.Placa} — ${c.Modelo}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
+            <select id="f_veic_status" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs">
+              <option value="Ativo" ${(existente?.Status || 'Ativo') === 'Ativo' ? 'selected' : ''}>Ativo</option>
+              <option value="Inativo" ${existente?.Status === 'Inativo' ? 'selected' : ''}>Inativo</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Foto do Veículo (Google Drive)</label>
+            <input id="f_foto_veic" type="file" accept="image/*" class="w-full text-xs text-slate-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Venc. CRLV (opcional)</label>
+            <input id="f_venc_crlv" type="date" value="${existente?.Venc_CRLV || ''}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Venc. Seguro (opcional)</label>
+            <input id="f_venc_seg" type="date" value="${existente?.Venc_Seguro || ''}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
+          </div>
+        </div>
+      `;
+      footer.innerHTML = `
+        <button onclick="fecharModal()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold cursor-pointer">Cancelar</button>
+        <button onclick="salvarVeiculoModal()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">Salvar Veículo</button>
+      `;
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+      refreshIcons();
     }
 
     function toggleRotaDetalhe(id) {
