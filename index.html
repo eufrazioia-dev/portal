@@ -1227,6 +1227,7 @@
             <button data-subtab="veiculos" onclick="trocarSubabaCadastro('veiculos')" class="cad-tab px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-900 shadow-sm cursor-pointer">Veículos</button>
             <button data-subtab="motoristas" onclick="trocarSubabaCadastro('motoristas')" class="cad-tab px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer">Motoristas</button>
             <button data-subtab="clientes" onclick="trocarSubabaCadastro('clientes')" class="cad-tab px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer">Clientes</button>
+            <button data-subtab="fornecedores" onclick="trocarSubabaCadastro('fornecedores')" class="cad-tab px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer">Fornecedores</button>
             <button data-subtab="rotas" onclick="trocarSubabaCadastro('rotas')" class="cad-tab px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer">Rotas</button>
           </div>
 
@@ -1430,6 +1431,7 @@
         veiculos: [],
         motoristas: [],
         clientes: [],
+        fornecedores: [],
         rotas: [],
         fretes: [],
         pedagiosViagem: [],
@@ -1530,7 +1532,7 @@
     }
 
     function garantirArraysBase() {
-      ['usuarios','organizacoes','veiculos','motoristas','clientes','rotas','fretes','pedagiosViagem','abastecimentos','manutencoes','pneus','pneusHistorico','pedagiosAntt','anttCoeficientes','movimentacoes','ocorrenciasEstrada'].forEach(k => {
+      ['usuarios','organizacoes','veiculos','motoristas','clientes','fornecedores','rotas','fretes','pedagiosViagem','abastecimentos','manutencoes','pneus','pneusHistorico','pedagiosAntt','anttCoeficientes','movimentacoes','ocorrenciasEstrada'].forEach(k => {
         if (!Array.isArray(state.db[k])) state.db[k] = [];
       });
     }
@@ -2457,186 +2459,49 @@
         return;
       }
 
+      if (tab === 'fornecedores') {
+        const items = state.db.fornecedores || [];
+        box.innerHTML = items.length ? items.map(fn => `
+          <div class="py-3 border-b border-slate-100 last:border-0 flex items-center justify-between gap-2">
+            <div onclick="abrirModalFornecedorCadastro('${fn.ID_Fornecedor}')" class="cursor-pointer flex-1 min-w-0">
+              <div class="font-bold text-sm text-slate-900 truncate-single">${fn.Nome} <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600">${fn.Categoria || 'Geral'}</span></div>
+              <div class="text-xs text-slate-500 truncate-single">${fn.Documento || 'Sem CNPJ/CPF'} ${fn.Telefone ? '• ' + fn.Telefone : ''} ${fn.Cidade ? '• ' + fn.Cidade + (fn.UF ? '/' + fn.UF : '') : ''}</div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="abrirModalFornecedorCadastro('${fn.ID_Fornecedor}')" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600 cursor-pointer"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
+              <button onclick="excluirCadastroSeguranca('fornecedores','Fornecedores','ID_Fornecedor','${fn.ID_Fornecedor}')" class="p-1.5 rounded-lg hover:bg-red-50 text-red-600 cursor-pointer"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </div>
+          </div>
+        `).join('') : `<p class="text-xs text-slate-500">Nenhum fornecedor cadastrado. Clique em <strong>+ Novo Registro</strong> para adicionar.</p>`;
+        refreshIcons();
+        return;
+      }
+
       if (tab === 'rotas') {
-        const rotas = state.db.rotas || [];
-        if (!rotas.length) {
-          box.innerHTML = `<p class="text-xs text-slate-500">Nenhuma rota cadastrada. Clique em <strong>+ Novo Registro</strong> para adicionar.</p>`;
-          return;
-        }
-        box.innerHTML = `<div class="divide-y divide-slate-100">` + rotas.map(r => {
+        const items = state.db.rotas || [];
+        box.innerHTML = items.length ? items.map(r => {
           const open = state.expandedRouteId === r.ID_Rota;
           return `
-            <div class="py-2.5">
-              <button onclick="toggleRotaDetalhe('${r.ID_Rota}')" class="w-full text-left flex items-center justify-between font-semibold text-sm text-slate-900 py-1 cursor-pointer">
-                <span>${r.Nome_Rota}</span>
-                <span class="text-xs text-slate-400">${open ? '▲' : '▼'}</span>
-              </button>
+            <div class="py-3 border-b border-slate-100 last:border-0">
+              <div onclick="state.expandedRouteId = state.expandedRouteId === '${r.ID_Rota}' ? null : '${r.ID_Rota}'; renderizarCadastroAtual();" class="flex items-center justify-between gap-2 cursor-pointer">
+                <div class="min-w-0">
+                  <div class="font-bold text-sm text-slate-900 truncate-single">${r.Nome_Rota}</div>
+                  <div class="text-xs text-slate-500">${r.Origem || ''} ➔ ${r.Destino || ''} • ${r.KM_Total || 0} km</div>
+                </div>
+                <span class="text-xs font-mono-num font-bold text-slate-700 shrink-0">Pedágio: ${formatarMoeda(r.Pedagio_Base)}</span>
+              </div>
               ${open ? `
-                <div class="mt-2 p-3 rounded-xl bg-slate-50 text-xs text-slate-700 space-y-2">
-                  <div><strong>Origem → Destino:</strong> ${r.Origem || '-'} → ${r.Destino || '-'}</div>
-                  <div><strong>KM Total:</strong> ${r.KM_Total || 0} km | <strong>Pedágio Base:</strong> ${formatarMoeda(r.Pedagio_Base)} | <strong>Diesel Est.:</strong> ${r.Diesel_Estimado_L || 0} L</div>
-                  <div><strong>Tipo de Carga:</strong> ${r.Tipo_Carga || '-'}</div>
-                  ${r.Observacoes ? `<div><strong>Obs.:</strong> ${r.Observacoes}</div>` : ''}
-                  <div class="flex flex-wrap gap-2 pt-1">
-                    <button onclick="incluirRotaEmFretes('${r.ID_Rota}')" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white font-semibold cursor-pointer">Incluir em Fretes</button>
-                    <button onclick="abrirModalRotaCadastro('${r.ID_Rota}')" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-semibold cursor-pointer">Editar</button>
-                    <button onclick="duplicarRotaCadastro('${r.ID_Rota}')" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 font-semibold cursor-pointer">Duplicar</button>
-                    <button onclick="excluirCadastroSeguranca('rotas','Rotas','ID_Rota','${r.ID_Rota}')" class="px-2.5 py-1 rounded-lg border border-red-200 bg-white text-red-700 font-semibold cursor-pointer">Excluir</button>
-                  </div>
+                <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap gap-2 text-xs">
+                  <button onclick="irParaModulo('fretes'); abrirGavetaFrete(null, '${r.ID_Rota}')" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white font-semibold cursor-pointer">Incluir em Fretes</button>
+                  <button onclick="abrirModalRotaCadastro('${r.ID_Rota}')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-semibold cursor-pointer">Editar</button>
+                  <button onclick="excluirCadastroSeguranca('rotas','Rotas','ID_Rota','${r.ID_Rota}')" class="px-3 py-1.5 rounded-lg border border-red-200 text-red-700 font-semibold cursor-pointer">Excluir</button>
                 </div>
               ` : ''}
             </div>
           `;
-        }).join('') + `</div>`;
+        }).join('') : `<p class="text-xs text-slate-500">Nenhuma rota cadastrada.</p>`;
+        refreshIcons();
       }
-    }
-
-    function abrirModalVeiculoCadastro(veiculoId = null) {
-      const existente = veiculoId ? (state.db.veiculos || []).find(v => v.ID_Veiculo === veiculoId) : null;
-      const carretas = (state.db.veiculos || []).filter(v => v.Tipo_Veiculo === 'Semirreboque' && v.ID_Veiculo !== veiculoId);
-      const body = document.getElementById('modalBody');
-      const footer = document.getElementById('modalFooter');
-      document.getElementById('modalTitle').textContent = existente ? `Editar Veículo — ${existente.Placa}` : 'Novo Veículo';
-
-      body.innerHTML = `
-        <input type="hidden" id="f_veic_edit_id" value="${existente ? existente.ID_Veiculo : ''}" />
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Tipo de Veículo</label>
-            <select id="f_tipo_veic" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs">
-              ${['Cavalo Mecânico', 'Semirreboque', 'Toco', 'Truck', 'Bitruck'].map(t => `<option ${existente?.Tipo_Veiculo === t ? 'selected' : ''}>${t}</option>`).join('')}
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Placa</label>
-            <input id="f_placa" type="text" value="${existente?.Placa || ''}" placeholder="ABC-1D23" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num uppercase" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Modelo</label>
-            <input id="f_modelo" type="text" value="${existente?.Modelo || ''}" placeholder="Ex.: Volvo FH 540" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Tipo de Implemento</label>
-            <input id="f_implemento" type="text" value="${existente?.Tipo_Implemento || ''}" placeholder="Sider, Baú, Graneleiro..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Eixos (Carregado: 2 a 6)</label>
-            <input id="f_eixos_car" type="number" min="2" max="6" value="${existente?.Eixos_Carregado ?? 6}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Eixos (Vazio / Suspensos)</label>
-            <input id="f_eixos_vaz" type="number" min="2" max="6" value="${existente?.Eixos_Vazio ?? 2}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Hodômetro Atual (km)</label>
-            <input id="f_hodo" type="number" value="${existente?.Hodometro_Atual ?? 0}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Média Base (km/L)</label>
-            <input id="f_media" type="number" step="0.1" value="${existente?.Media_Base_KmL ?? 2.5}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Acoplar Semirreboque (opcional)</label>
-            <select id="f_acoplado" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs">
-              <option value="">Nenhum acoplado</option>
-              ${carretas.map(c => `<option value="${c.ID_Veiculo}" ${existente?.ID_Conjunto_Acoplado === c.ID_Veiculo ? 'selected' : ''}>${c.Placa} — ${c.Modelo}</option>`).join('')}
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
-            <select id="f_veic_status" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs">
-              <option value="Ativo" ${(existente?.Status || 'Ativo') === 'Ativo' ? 'selected' : ''}>Ativo</option>
-              <option value="Inativo" ${existente?.Status === 'Inativo' ? 'selected' : ''}>Inativo</option>
-            </select>
-          </div>
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Foto do Veículo (Google Drive)</label>
-            <input id="f_foto_veic" type="file" accept="image/*" class="w-full text-xs text-slate-600" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Venc. CRLV (opcional)</label>
-            <input id="f_venc_crlv" type="date" value="${existente?.Venc_CRLV || ''}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Venc. Seguro (opcional)</label>
-            <input id="f_venc_seg" type="date" value="${existente?.Venc_Seguro || ''}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
-          </div>
-        </div>
-      `;
-      footer.innerHTML = `
-        <button onclick="fecharModal()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold cursor-pointer">Cancelar</button>
-        <button onclick="salvarVeiculoModal()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">Salvar Veículo</button>
-      `;
-      document.getElementById('modalBackdrop').classList.remove('hidden');
-      refreshIcons();
-    }
-
-    function toggleRotaDetalhe(id) {
-      state.expandedRouteId = state.expandedRouteId === id ? null : id;
-      renderizarCadastroAtual();
-    }
-
-    async function excluirCadastroSeguranca(collectionKey, sheetName, idField, idVal) {
-      // Trava de segurança para veículos e motoristas com movimentações vinculadas
-      if (collectionKey === 'veiculos') {
-        const temVinculo = (state.db.fretes || []).some(f => f.ID_Veiculo === idVal) ||
-                           (state.db.abastecimentos || []).some(a => a.ID_Veiculo === idVal) ||
-                           (state.db.manutencoes || []).some(m => m.ID_Veiculo === idVal) ||
-                           (state.db.movimentacoes || []).some(mv => mv.ID_Veiculo === idVal);
-        if (temVinculo) {
-          const veic = (state.db.veiculos || []).find(v => v.ID_Veiculo === idVal);
-          if (veic) {
-            veic.Status = 'Inativo';
-            salvarCacheLocal();
-            renderizarCadastroAtual();
-            renderizarDiarioBordo();
-            mostrarToast('Veículo possui lançamentos vinculados e foi marcado como Inativo.');
-            await persistirRegistroNoBanco('Veiculos', 'ID_Veiculo', veic);
-          }
-          return;
-        }
-      }
-
-      if (collectionKey === 'usuarios') {
-        const temVinculo = (state.db.fretes || []).some(f => f.ID_Motorista === idVal) ||
-                           (state.db.abastecimentos || []).some(a => a.ID_Motorista === idVal) ||
-                           (state.db.movimentacoes || []).some(mv => mv.ID_Motorista === idVal);
-        if (temVinculo) {
-          const mot = (state.db.usuarios || []).find(u => u.ID_Motorista === idVal);
-          if (mot) {
-            mot.Status = 'Inativo';
-            salvarCacheLocal();
-            renderizarCadastroAtual();
-            renderizarUsuariosEPerfis();
-            mostrarToast('Motorista possui lançamentos vinculados e foi marcado como Inativo.');
-            await persistirRegistroNoBanco('Motoristas', 'ID_Motorista', mot);
-          }
-          return;
-        }
-      }
-
-      state.db[collectionKey] = (state.db[collectionKey] || []).filter(item => item[idField] !== idVal);
-      salvarCacheLocal();
-      renderizarCadastroAtual();
-      renderizarUsuariosEPerfis();
-      renderizarDiarioBordo();
-      mostrarToast('Cadastro excluído com sucesso.');
-
-      await apiPost({
-        action: 'excluirRegistro',
-        sheet: sheetName,
-        idField,
-        idVal
-      });
-    }
-
-    function incluirRotaEmFretes(rotaId) {
-      irParaModulo('fretes');
-      abrirGavetaFrete(null, rotaId);
-    }
-
-    function formatarMoeda(val) {
-      return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     }
 
     function abrirModalCadastroAtual() {
@@ -2644,253 +2509,184 @@
       if (tab === 'veiculos') abrirModalVeiculoCadastro();
       else if (tab === 'motoristas') abrirModalMotoristaCadastro();
       else if (tab === 'clientes') abrirModalClienteCadastro();
+      else if (tab === 'fornecedores') abrirModalFornecedorCadastro();
       else if (tab === 'rotas') abrirModalRotaCadastro();
+    }
+
+    async function excluirCadastroSeguranca(arrayKey, sheetName, idField, idVal) {
+      state.db[arrayKey] = (state.db[arrayKey] || []).filter(item => String(item[idField]) !== String(idVal));
+      salvarCacheLocal();
+      renderizarCadastroAtual();
+      renderizarDiarioBordo();
+      mostrarToast('Registro removido.');
+      await apiPost({ action: 'excluirRegistro', sheet: sheetName, idField, idVal });
+    }
+
+    function abrirModalVeiculoCadastro(veiculoId = null) {
+      const existente = veiculoId ? (state.db.veiculos || []).find(v => v.ID_Veiculo === veiculoId) : null;
+      const carretas = (state.db.veiculos || []).filter(v => v.Tipo_Veiculo === 'Semirreboque' && v.ID_Veiculo !== veiculoId);
+      document.getElementById('modalTitle').textContent = existente ? `Editar Veículo — ${existente.Placa}` : 'Novo Veículo';
+      document.getElementById('modalBody').innerHTML = `
+        <input type="hidden" id="f_veic_edit_id" value="${existente ? existente.ID_Veiculo : ''}" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Tipo</label>
+            <select id="f_tipo_veic" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold">
+              ${['Cavalo Mecânico', 'Caminhão Rígido', 'Semirreboque', 'Utilitário'].map(t => `<option value="${t}" ${existente?.Tipo_Veiculo === t ? 'selected' : ''}>${t}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Placa *</label>
+            <input id="f_placa" type="text" value="${existente?.Placa || ''}" placeholder="ABC1D23" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num font-bold uppercase" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Modelo / Marca</label>
+            <input id="f_modelo" type="text" value="${existente?.Modelo || ''}" placeholder="Ex.: Scania R450" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Implemento / Carroceria</label>
+            <input id="f_implemento" type="text" value="${existente?.Tipo_Implemento || ''}" placeholder="Ex.: Sider / Graneleiro" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Eixos Carregado</label>
+            <input id="f_eixos_car" type="number" min="2" max="9" value="${existente?.Eixos_Carregado || 6}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Eixos Vazio</label>
+            <input id="f_eixos_vaz" type="number" min="2" max="9" value="${existente?.Eixos_Vazio || 2}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Hodômetro Atual (km)</label>
+            <input id="f_hodo" type="number" value="${existente?.Hodometro_Atual || 0}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Média Base (km/L)</label>
+            <input id="f_media" type="number" step="0.05" value="${existente?.Media_Base_KmL || 2.5}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Carreta Acoplada (opcional)</label>
+            <select id="f_acoplado" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs">
+              <option value="">Nenhuma</option>
+              ${carretas.map(c => `<option value="${c.ID_Veiculo}" ${existente?.ID_Conjunto_Acoplado === c.ID_Veiculo ? 'selected' : ''}>${c.Placa} (${c.Modelo || ''})</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
+            <select id="f_veic_status" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold">
+              <option value="Ativo" ${existente?.Status !== 'Inativo' ? 'selected' : ''}>Ativo</option>
+              <option value="Inativo" ${existente?.Status === 'Inativo' ? 'selected' : ''}>Inativo</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Vencimento CRLV</label>
+            <input id="f_venc_crlv" type="date" value="${existente?.Venc_CRLV || ''}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Vencimento Seguro</label>
+            <input id="f_venc_seg" type="date" value="${existente?.Venc_Seguro || ''}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Foto do Veículo (opcional)</label>
+            <input id="f_foto_veic" type="file" accept="image/*" class="w-full text-xs text-slate-500" />
+          </div>
+        </div>
+      `;
+      document.getElementById('modalFooter').innerHTML = `
+        <button onclick="fecharModal()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold cursor-pointer">Cancelar</button>
+        <button onclick="salvarVeiculoModal()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">Salvar Veículo</button>
+      `;
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+      refreshIcons();
     }
 
     function abrirModalMotoristaCadastro(motoristaId = null) {
       const existente = motoristaId ? (state.db.usuarios || []).find(u => u.ID_Motorista === motoristaId) : null;
       const veiculos = state.db.veiculos || [];
-      const isDev = state.session?.perfil?.id === 'DESENVOLVEDOR';
-      const body = document.getElementById('modalBody');
-      const footer = document.getElementById('modalFooter');
       document.getElementById('modalTitle').textContent = existente ? `Editar Motorista — ${existente.Nome}` : 'Novo Motorista';
-
-      body.innerHTML = `
-        <input type="hidden" id="mot_edit_id" value="${existente ? existente.ID_Motorista : ''}" />
+      document.getElementById('modalBody').innerHTML = `
+        <input type="hidden" id="f_mot_edit_id" value="${existente ? existente.ID_Motorista : ''}" />
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div class="sm:col-span-2">
             <label class="block text-xs font-semibold text-slate-700 mb-1">Nome Completo *</label>
-            <input id="mot_nome" type="text" value="${existente?.Nome || ''}" placeholder="Nome do motorista" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold" />
+            <input id="f_mot_nome" type="text" value="${existente?.Nome || ''}" placeholder="Nome do motorista" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">CPF (opcional)</label>
-            <input id="mot_cpf" type="text" value="${existente?.CPF || ''}" placeholder="000.000.000-00" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num" />
+            <label class="block text-xs font-semibold text-slate-700 mb-1">CPF</label>
+            <input id="f_mot_cpf" type="text" value="${existente?.CPF || ''}" placeholder="000.000.000-00" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Telefone / WhatsApp</label>
-            <input id="mot_tel" type="text" value="${existente?.Telefone || ''}" placeholder="(33) 99999-9999" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
+            <input id="f_mot_tel" type="text" value="${existente?.Telefone || ''}" placeholder="(33) 99999-9999" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
           </div>
           <div class="sm:col-span-2">
             <label class="block text-xs font-semibold text-slate-700 mb-1">Endereço</label>
-            <input id="mot_endereco" type="text" value="${existente?.Endereco || ''}" placeholder="Rua, número, bairro, cidade/UF" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
+            <input id="f_mot_end" type="text" value="${existente?.Endereco || ''}" placeholder="Rua, número, bairro, cidade/UF" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Categoria CNH</label>
-            <select id="mot_cnh_cat" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs">
-              <option value="">Não informada</option>
-              ${['B','C','D','E','AE'].map(c => `<option value="${c}" ${existente?.Categoria_CNH === c ? 'selected' : ''}>Categoria ${c}</option>`).join('')}
-            </select>
+            <input id="f_mot_cat_cnh" type="text" value="${existente?.Categoria_CNH || ''}" placeholder="Ex.: AE" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs uppercase" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Vencimento CNH</label>
-            <input id="mot_venc_cnh" type="date" value="${existente?.Venc_CNH || ''}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
+            <input id="f_mot_venc_cnh" type="date" value="${existente?.Venc_CNH || ''}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Data Último Toxicológico</label>
-            <input id="mot_data_tox" type="date" value="${existente?.Data_Toxicologico || ''}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
+            <input id="f_mot_dt_tox" type="date" value="${existente?.Data_Toxicologico || ''}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Vencimento Toxicológico</label>
-            <input id="mot_venc_tox" type="date" value="${existente?.Venc_Toxicologico || ''}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
+            <input id="f_mot_venc_tox" type="date" value="${existente?.Venc_Toxicologico || ''}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Veículo Padrão</label>
-            <select id="mot_veiculo" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs">
-              <option value="">Nenhum vinculado</option>
-              ${veiculos.map(v => `<option value="${v.ID_Veiculo}" ${existente?.ID_Veiculo_Padrao === v.ID_Veiculo ? 'selected' : ''}>${v.Placa} — ${v.Modelo || v.Tipo_Veiculo}</option>`).join('')}
+            <select id="f_mot_veic" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs">
+              <option value="">Nenhum</option>
+              ${veiculos.map(v => `<option value="${v.ID_Veiculo}" ${existente?.ID_Veiculo_Padrao === v.ID_Veiculo ? 'selected' : ''}>${v.Placa} — ${v.Modelo || ''}</option>`).join('')}
             </select>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">PIN de Acesso (4 dígitos)</label>
-            <input id="mot_pin" type="text" inputmode="numeric" maxlength="4" value="${existente?.PIN || ''}" placeholder="Ex.: 1234" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Perfil de Acesso</label>
-            <select id="mot_perfil" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs">
-              <option value="MOTORISTA" ${(existente?.Perfil_ID || 'MOTORISTA') === 'MOTORISTA' ? 'selected' : ''}>Motorista</option>
-              <option value="GESTOR" ${existente?.Perfil_ID === 'GESTOR' ? 'selected' : ''}>Gestor Operacional</option>
-              <option value="MASTER" ${existente?.Perfil_ID === 'MASTER' ? 'selected' : ''}>Master</option>
-              ${isDev ? `<option value="DESENVOLVEDOR" ${existente?.Perfil_ID === 'DESENVOLVEDOR' ? 'selected' : ''}>Desenvolvedor</option>` : ''}
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
-            <select id="mot_status" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs">
-              <option value="Ativo" ${(existente?.Status || 'Ativo') === 'Ativo' ? 'selected' : ''}>Ativo</option>
-              <option value="Inativo" ${existente?.Status === 'Inativo' ? 'selected' : ''}>Inativo</option>
-            </select>
-          </div>
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Foto do Motorista (Google Drive)</label>
-            <input id="mot_foto" type="file" accept="image/*" class="w-full text-xs text-slate-600" />
+            <input id="f_mot_pin" type="text" inputmode="numeric" maxlength="4" value="${existente?.PIN || ''}" placeholder="1234" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num" />
           </div>
         </div>
       `;
-      footer.innerHTML = `
+      document.getElementById('modalFooter').innerHTML = `
         <button onclick="fecharModal()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold cursor-pointer">Cancelar</button>
-        <button onclick="salvarMotoristaCadastroModal()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">Salvar Motorista</button>
+        <button onclick="salvarMotoristaModal()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">Salvar Motorista</button>
       `;
       document.getElementById('modalBackdrop').classList.remove('hidden');
       refreshIcons();
     }
 
-    function abrirModalRotaCadastro(rotaId = null, isDuplicacao = false) {
-      const existente = rotaId ? (state.db.rotas || []).find(r => r.ID_Rota === rotaId) : null;
-      const editId = (existente && !isDuplicacao) ? existente.ID_Rota : '';
-      const body = document.getElementById('modalBody');
-      const footer = document.getElementById('modalFooter');
-      document.getElementById('modalTitle').textContent = editId ? `Editar Rota — ${existente.Nome_Rota}` : (isDuplicacao ? 'Duplicar Rota' : 'Nova Rota');
-
-      body.innerHTML = `
-        <input type="hidden" id="f_rota_edit_id" value="${editId}" />
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Nome da Rota</label>
-            <input id="f_nome_rota" type="text" value="${existente ? (isDuplicacao ? existente.Nome_Rota + ' (Cópia)' : existente.Nome_Rota) : ''}" placeholder="Ex.: Timóteo MG x Santos SP" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Origem</label>
-            <input id="f_origem" type="text" value="${existente?.Origem || ''}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Destino</label>
-            <input id="f_destino" type="text" value="${existente?.Destino || ''}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">KM Total</label>
-            <input id="f_km_rota" type="number" value="${existente?.KM_Total || ''}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Pedágio Base (R$)</label>
-            <input id="f_ped_rota" type="number" step="0.01" value="${existente?.Pedagio_Base || ''}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Tipo de Carga</label>
-            <input id="f_carga_rota" type="text" value="${existente?.Tipo_Carga || 'Carga Geral'}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Diesel Estimado (L)</label>
-            <input id="f_diesel_rota" type="number" step="0.1" value="${existente?.Diesel_Estimado_L || ''}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num" />
-          </div>
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Observações (opcional)</label>
-            <input id="f_obs_rota" type="text" value="${existente?.Observacoes || ''}" placeholder="Ex.: Balança na saída, restrição de horário..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
-          </div>
-        </div>
-      `;
-      footer.innerHTML = `
-        <button onclick="fecharModal()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold cursor-pointer">Cancelar</button>
-        <button onclick="salvarRotaModal()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">Salvar Rota</button>
-      `;
-      document.getElementById('modalBackdrop').classList.remove('hidden');
-      refreshIcons();
-    }
-
-    function duplicarRotaCadastro(rotaId) {
-      abrirModalRotaCadastro(rotaId, true);
-    }
-
-    function abrirModalClienteCadastro(clienteId = null) {
-      const existente = clienteId ? (state.db.clientes || []).find(c => c.ID_Cliente === clienteId) : null;
-      const body = document.getElementById('modalBody');
-      const footer = document.getElementById('modalFooter');
-      document.getElementById('modalTitle').textContent = existente ? `Editar Cliente — ${existente.Apelido || existente.Razao_Social}` : 'Novo Cliente';
-
-      body.innerHTML = `
-        <input type="hidden" id="f_cli_edit_id" value="${existente ? existente.ID_Cliente : ''}" />
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Tipo de Pessoa</label>
-            <select id="f_tipo_pes" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs">
-              <option value="PJ" ${(existente?.Tipo_Pessoa || 'PJ') === 'PJ' ? 'selected' : ''}>Pessoa Jurídica (CNPJ)</option>
-              <option value="PF" ${existente?.Tipo_Pessoa === 'PF' ? 'selected' : ''}>Pessoa Física (CPF)</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">CNPJ / CPF</label>
-            <input id="f_doc_cli" type="text" value="${existente?.Documento || ''}" placeholder="00.000.000/0001-00" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Apelido / Nome Curto</label>
-            <input id="f_apelido" type="text" value="${existente?.Apelido || ''}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Carga Padrão</label>
-            <input id="f_carga_cli" type="text" value="${existente?.Tipo_Carga_Padrao || ''}" placeholder="Ex.: Aço, Carga Geral..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
-          </div>
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Razão Social / Nome Completo</label>
-            <input id="f_razao" type="text" value="${existente?.Razao_Social || ''}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
-          </div>
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Endereço</label>
-            <input id="f_end_cli" type="text" value="${existente?.Endereco || ''}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Cidade</label>
-            <input id="f_cidade" type="text" value="${existente?.Cidade || ''}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">UF</label>
-            <input id="f_uf" type="text" maxlength="2" value="${existente?.UF || ''}" placeholder="MG" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs uppercase" />
-          </div>
-        </div>
-      `;
-      footer.innerHTML = `
-        <button onclick="fecharModal()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold cursor-pointer">Cancelar</button>
-        <button onclick="salvarClienteModal()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">Salvar Cliente</button>
-      `;
-      document.getElementById('modalBackdrop').classList.remove('hidden');
-      refreshIcons();
-    }
-
-    async function salvarMotoristaCadastroModal() {
-      const editId = document.getElementById('mot_edit_id').value;
-      const nome = document.getElementById('mot_nome').value.trim();
+    async function salvarMotoristaModal() {
+      const editId = document.getElementById('f_mot_edit_id')?.value || '';
+      const nome = document.getElementById('f_mot_nome')?.value.trim() || '';
       if (!nome) {
-        mostrarToast('Informe ao menos o Nome do motorista.');
+        mostrarToast('Informe o nome do motorista.');
         return;
       }
 
-      const fileInput = document.getElementById('mot_foto');
-      let fotoUrl = '';
-      if (fileInput?.files && fileInput.files[0]) {
-        const file = fileInput.files[0];
-        const base64 = await lerArquivoBase64(file);
-        const up = await apiPost({
-          action: 'uploadArquivo',
-          base64,
-          fileName: file.name,
-          mimeType: file.type,
-          subpasta: 'Motoristas'
-        });
-        if (up && up.ok && up.url) fotoUrl = up.url;
-      }
-
-      const existente = editId ? (state.db.usuarios || []).find(u => u.ID_Motorista === editId) : null;
       const dados = {
         ID_Motorista: editId || ('MOT-' + Date.now()),
         Nome: nome,
-        CPF: document.getElementById('mot_cpf').value.trim(),
-        Telefone: document.getElementById('mot_tel').value.trim(),
-        Endereco: document.getElementById('mot_endereco').value.trim(),
-        Categoria_CNH: document.getElementById('mot_cnh_cat').value.trim(),
-        Venc_CNH: document.getElementById('mot_venc_cnh').value,
-        Data_Toxicologico: document.getElementById('mot_data_tox').value,
-        Venc_Toxicologico: document.getElementById('mot_venc_tox').value,
-        ID_Veiculo_Padrao: document.getElementById('mot_veiculo').value,
-        PIN: document.getElementById('mot_pin').value.trim(),
-        Perfil_ID: document.getElementById('mot_perfil').value,
-        Status: document.getElementById('mot_status').value,
-        Foto_URL: fotoUrl || (existente?.Foto_URL || '')
+        CPF: document.getElementById('f_mot_cpf')?.value.trim() || '',
+        Telefone: document.getElementById('f_mot_tel')?.value.trim() || '',
+        Endereco: document.getElementById('f_mot_end')?.value.trim() || '',
+        Categoria_CNH: document.getElementById('f_mot_cat_cnh')?.value.trim().toUpperCase() || '',
+        Venc_CNH: document.getElementById('f_mot_venc_cnh')?.value || '',
+        Data_Toxicologico: document.getElementById('f_mot_dt_tox')?.value || '',
+        Venc_Toxicologico: document.getElementById('f_mot_venc_tox')?.value || '',
+        ID_Veiculo_Padrao: document.getElementById('f_mot_veic')?.value || '',
+        Perfil_ID: 'MOTORISTA',
+        Status: 'Ativo'
       };
+      const pinVal = document.getElementById('f_mot_pin')?.value.trim();
+      if (pinVal) dados.PIN = pinVal;
 
       const idx = (state.db.usuarios || []).findIndex(u => u.ID_Motorista === dados.ID_Motorista);
-      if (idx >= 0) {
-        state.db.usuarios[idx] = Object.assign(state.db.usuarios[idx], dados);
-      } else {
-        state.db.usuarios.push(dados);
-      }
+      if (idx >= 0) state.db.usuarios[idx] = Object.assign(state.db.usuarios[idx], dados);
+      else state.db.usuarios.push(dados);
 
       salvarCacheLocal();
       fecharModal();
@@ -2903,6 +2699,175 @@
         action: 'salvarUsuario',
         solicitantePerfil: state.session?.perfil?.id || 'DESENVOLVEDOR'
       }, dados));
+    }
+
+    function abrirModalClienteCadastro(clienteId = null) {
+      const existente = clienteId ? (state.db.clientes || []).find(c => c.ID_Cliente === clienteId) : null;
+      document.getElementById('modalTitle').textContent = existente ? `Editar Cliente — ${existente.Apelido || existente.Razao_Social}` : 'Novo Cliente';
+      document.getElementById('modalBody').innerHTML = `
+        <input type="hidden" id="f_cli_edit_id" value="${existente ? existente.ID_Cliente : ''}" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Tipo</label>
+            <select id="f_tipo_pes" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold">
+              <option value="PJ" ${existente?.Tipo_Pessoa !== 'PF' ? 'selected' : ''}>Pessoa Jurídica (PJ)</option>
+              <option value="PF" ${existente?.Tipo_Pessoa === 'PF' ? 'selected' : ''}>Pessoa Física (PF)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">CNPJ / CPF</label>
+            <input id="f_doc_cli" type="text" value="${existente?.Documento || ''}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nome Fantasia / Apelido *</label>
+            <input id="f_apelido" type="text" value="${existente?.Apelido || ''}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Razão Social</label>
+            <input id="f_razao" type="text" value="${existente?.Razao_Social || ''}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Cidade</label>
+            <input id="f_cidade" type="text" value="${existente?.Cidade || ''}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">UF</label>
+            <input id="f_uf" type="text" maxlength="2" value="${existente?.UF || ''}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs uppercase" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Carga Padrão</label>
+            <input id="f_carga_cli" type="text" value="${existente?.Tipo_Carga_Padrao || ''}" placeholder="Ex.: Carga Geral, Granel Sólido..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
+          </div>
+        </div>
+      `;
+      document.getElementById('modalFooter').innerHTML = `
+        <button onclick="fecharModal()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold cursor-pointer">Cancelar</button>
+        <button onclick="salvarClienteModal()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">Salvar Cliente</button>
+      `;
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function abrirModalRotaCadastro(rotaId = null) {
+      const existente = rotaId ? (state.db.rotas || []).find(r => r.ID_Rota === rotaId) : null;
+      document.getElementById('modalTitle').textContent = existente ? `Editar Rota — ${existente.Nome_Rota}` : 'Nova Rota';
+      document.getElementById('modalBody').innerHTML = `
+        <input type="hidden" id="f_rota_edit_id" value="${existente ? existente.ID_Rota : ''}" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nome da Rota *</label>
+            <input id="f_nome_rota" type="text" value="${existente?.Nome_Rota || ''}" placeholder="Ex.: Timóteo MG x Santos SP" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Origem</label>
+            <input id="f_origem" type="text" value="${existente?.Origem || ''}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Destino</label>
+            <input id="f_destino" type="text" value="${existente?.Destino || ''}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">KM Total</label>
+            <input id="f_km_rota" type="number" value="${existente?.KM_Total || 0}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Pedágio Base (R$)</label>
+            <input id="f_ped_rota" type="number" step="0.01" value="${existente?.Pedagio_Base || 0}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Tipo de Carga</label>
+            <input id="f_carga_rota" type="text" value="${existente?.Tipo_Carga || 'Carga Geral'}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Diesel Estimado (L)</label>
+            <input id="f_diesel_rota" type="number" step="0.1" value="${existente?.Diesel_Estimado_L || 0}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num" />
+          </div>
+        </div>
+      `;
+      document.getElementById('modalFooter').innerHTML = `
+        <button onclick="fecharModal()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold cursor-pointer">Cancelar</button>
+        <button onclick="salvarRotaModal()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">Salvar Rota</button>
+      `;
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function abrirModalFornecedorCadastro(fornecedorId = null) {
+      const existente = fornecedorId ? (state.db.fornecedores || []).find(f => f.ID_Fornecedor === fornecedorId) : null;
+      const body = document.getElementById('modalBody');
+      const footer = document.getElementById('modalFooter');
+      document.getElementById('modalTitle').textContent = existente ? `Editar Fornecedor — ${existente.Nome}` : 'Novo Fornecedor';
+
+      body.innerHTML = `
+        <input type="hidden" id="f_forn_edit_id" value="${existente ? existente.ID_Fornecedor : ''}" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nome / Razão Social *</label>
+            <input id="f_forn_nome" type="text" value="${existente?.Nome || ''}" placeholder="Ex.: Auto Posto Estrela / Oficina Diesel" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Categoria</label>
+            <select id="f_forn_cat" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold">
+              ${['Posto de Combustível', 'Oficina / Peças', 'Borracharia / Pneus', 'Seguradora / Rastreador', 'Pedágio / TAG', 'Geral'].map(c => `<option value="${c}" ${existente?.Categoria === c ? 'selected' : ''}>${c}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">CNPJ / CPF (opcional)</label>
+            <input id="f_forn_doc" type="text" value="${existente?.Documento || ''}" placeholder="00.000.000/0001-00" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Telefone / WhatsApp</label>
+            <input id="f_forn_tel" type="text" value="${existente?.Telefone || ''}" placeholder="(33) 99999-9999" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Cidade / UF</label>
+            <div class="flex gap-2">
+              <input id="f_forn_cidade" type="text" value="${existente?.Cidade || ''}" placeholder="Cidade" class="flex-1 px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
+              <input id="f_forn_uf" type="text" maxlength="2" value="${existente?.UF || ''}" placeholder="MG" class="w-16 px-2.5 py-2.5 rounded-xl border border-slate-300 text-xs uppercase text-center" />
+            </div>
+          </div>
+        </div>
+      `;
+      footer.innerHTML = `
+        <button onclick="fecharModal()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold cursor-pointer">Cancelar</button>
+        <button onclick="salvarFornecedorModal()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">Salvar Fornecedor</button>
+      `;
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+      refreshIcons();
+    }
+
+    async function salvarFornecedorModal() {
+      const editId = document.getElementById('f_forn_edit_id')?.value || '';
+      const nome = document.getElementById('f_forn_nome')?.value.trim() || '';
+      if (!nome) {
+        mostrarToast('Informe o nome do fornecedor.');
+        return;
+      }
+
+      const novoForn = {
+        ID_Fornecedor: editId || ('FOR-' + Date.now()),
+        Nome: nome,
+        Categoria: document.getElementById('f_forn_cat').value,
+        Documento: document.getElementById('f_forn_doc').value.trim(),
+        Telefone: document.getElementById('f_forn_tel').value.trim(),
+        Cidade: document.getElementById('f_forn_cidade').value.trim(),
+        UF: document.getElementById('f_forn_uf').value.trim().toUpperCase(),
+        Status: 'Ativo'
+      };
+
+      const idx = (state.db.fornecedores || []).findIndex(f => f.ID_Fornecedor === novoForn.ID_Fornecedor);
+      if (idx >= 0) state.db.fornecedores[idx] = Object.assign(state.db.fornecedores[idx], novoForn);
+      else state.db.fornecedores.push(novoForn);
+
+      salvarCacheLocal();
+      fecharModal();
+      renderizarCadastroAtual();
+      mostrarToast(editId ? 'Fornecedor atualizado!' : 'Fornecedor cadastrado!');
+      await persistirRegistroNoBanco('Fornecedores', 'ID_Fornecedor', novoForn);
+    }
+
+    function formatarMoeda(v) {
+      return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     }
 
     async function salvarVeiculoModal() {
@@ -3520,13 +3485,47 @@
       refreshIcons();
     }
 
-    function obterUltimoHodometroAbastecimento(veiculoId, ignorarAbastId = null) {
-      const anteriores = (state.db.abastecimentos || [])
+    function obterUltimoHodometroAbastecimento(veiculoId, ignorarAbastId = null, dataRef = '', hodoRef = 0) {
+      const candidatos = (state.db.abastecimentos || [])
         .filter(a => a.ID_Veiculo === veiculoId && a.ID_Abastecimento !== ignorarAbastId && Number(a.Hodometro_Atual || 0) > 0)
-        .map(a => Number(a.Hodometro_Atual));
-      if (anteriores.length) return Math.max(...anteriores);
+        .filter(a => {
+          if (hodoRef > 0) return Number(a.Hodometro_Atual) < hodoRef;
+          if (dataRef && a.Data) return String(a.Data).slice(0, 10) <= String(dataRef).slice(0, 10);
+          return true;
+        })
+        .sort((a, b) => Number(b.Hodometro_Atual) - Number(a.Hodometro_Atual));
+
+      if (candidatos.length) return Number(candidatos[0].Hodometro_Atual);
       const veic = (state.db.veiculos || []).find(v => v.ID_Veiculo === veiculoId);
-      return Number(veic?.Hodometro_Atual || 0);
+      const hodoInicial = Number(veic?.Hodometro_Inicial || 0);
+      return (hodoRef > 0 && hodoInicial > 0 && hodoInicial < hodoRef) ? hodoInicial : 0;
+    }
+
+    function recalcularCadeiaAbastecimentosVeiculo(veiculoId) {
+      const lista = (state.db.abastecimentos || [])
+        .filter(a => a.ID_Veiculo === veiculoId)
+        .sort((a, b) => {
+          const da = String(a.Data || '').slice(0, 10);
+          const db = String(b.Data || '').slice(0, 10);
+          if (da !== db) return da.localeCompare(db);
+          return Number(a.Hodometro_Atual || 0) - Number(b.Hodometro_Atual || 0);
+        });
+
+      const veic = (state.db.veiculos || []).find(v => v.ID_Veiculo === veiculoId);
+      let hodoAnterior = Number(veic?.Hodometro_Inicial || 0);
+
+      lista.forEach((a, idx) => {
+        const hAtu = Number(a.Hodometro_Atual || 0);
+        const lit = Number(a.Litros || 0);
+        if (idx === 0 && hodoAnterior >= hAtu) {
+          hodoAnterior = 0;
+        }
+        const kmRodados = (hodoAnterior > 0 && hAtu > hodoAnterior) ? (hAtu - hodoAnterior) : 0;
+        a.Hodometro_Anterior = hodoAnterior || '';
+        a.KM_Rodados = kmRodados;
+        a.Media_Trecho_KmL = (kmRodados > 0 && lit > 0) ? Number((kmRodados / lit).toFixed(2)) : 0;
+        if (hAtu > 0) hodoAnterior = hAtu;
+      });
     }
 
     function aoTrocarVeiculoAbastecimento(veiculoId) {
@@ -3539,8 +3538,9 @@
     function recalcularModalAbastecimento() {
       const editId = document.getElementById('ab_edit_id')?.value || '';
       const veicId = document.getElementById('ab_veiculo')?.value || '';
-      const hAnt = obterUltimoHodometroAbastecimento(veicId, editId);
+      const dataRef = document.getElementById('ab_data')?.value || '';
       const hAtu = Number(document.getElementById('ab_hodo_atual')?.value || 0);
+      const hAnt = obterUltimoHodometroAbastecimento(veicId, editId, dataRef, hAtu);
       const lit = Number(document.getElementById('ab_litros')?.value || 0);
       const val = Number(document.getElementById('ab_valor')?.value || 0);
 
@@ -3557,8 +3557,8 @@
       const editId = document.getElementById('ab_edit_id').value;
       const veicId = document.getElementById('ab_veiculo').value;
       const data = document.getElementById('ab_data').value;
-      const hAnt = obterUltimoHodometroAbastecimento(veicId, editId);
       const hAtu = Number(document.getElementById('ab_hodo_atual').value || 0);
+      const hAnt = obterUltimoHodometroAbastecimento(veicId, editId, data, hAtu);
       const lit = Number(document.getElementById('ab_litros').value || 0);
       const val = Number(document.getElementById('ab_valor').value || 0);
       const posto = document.getElementById('ab_posto').value.trim();
@@ -3601,7 +3601,6 @@
         state.db.abastecimentos[idx] = Object.assign(state.db.abastecimentos[idx], reg);
       } else {
         state.db.abastecimentos.push(reg);
-        // Lança despesa automática na carteira selecionada e persiste no Google Sheets
         const movAbast = {
           ID_Mov: 'MOV-' + Date.now(),
           ID_Veiculo: veicId,
@@ -3610,6 +3609,7 @@
           Carteira: carteira,
           Tipo: 'DESPESA',
           Categoria: 'Combustível',
+          Fornecedor: reg.Posto,
           Descricao: `Diesel (${lit.toFixed(1)} L) — ${reg.Posto}`,
           Valor: val,
           Data_Competencia: data,
@@ -3621,20 +3621,28 @@
         await persistirRegistroNoBanco('Movimentacoes_Financeiras', 'ID_Mov', movAbast);
       }
 
-      // Atualiza hodômetro do veículo se maior que o atual
+      recalcularCadeiaAbastecimentosVeiculo(veicId);
+      state.db.abastecimentos.sort((a, b) => {
+        const da = String(a.Data || '').slice(0, 10);
+        const db = String(b.Data || '').slice(0, 10);
+        if (da !== db) return da.localeCompare(db);
+        return Number(a.Hodometro_Atual || 0) - Number(b.Hodometro_Atual || 0);
+      });
+
       const veic = (state.db.veiculos || []).find(v => v.ID_Veiculo === veicId);
       if (veic && hAtu > Number(veic.Hodometro_Atual || 0)) {
         veic.Hodometro_Atual = hAtu;
         await persistirRegistroNoBanco('Veiculos', 'ID_Veiculo', veic);
       }
 
+      const regAtualizado = (state.db.abastecimentos || []).find(x => x.ID_Abastecimento === reg.ID_Abastecimento) || reg;
       salvarCacheLocal();
       fecharModal();
       renderizarAbastecimentos();
       renderizarModoEstrada();
       renderizarFluxoCaixa();
       mostrarToast(editId ? 'Abastecimento atualizado!' : 'Abastecimento salvo e lançado no caixa!');
-      await persistirRegistroNoBanco('Abastecimentos', 'ID_Abastecimento', reg);
+      await persistirRegistroNoBanco('Abastecimentos', 'ID_Abastecimento', regAtualizado);
     }
 
     function toggleFiltrosAbastecimentoMobile() {
@@ -3691,12 +3699,31 @@
         if (dtIni && a.Data < dtIni) return false;
         if (dtFim && a.Data > dtFim) return false;
         return true;
+      }).sort((a, b) => {
+        const da = String(a.Data || '').slice(0, 10);
+        const db = String(b.Data || '').slice(0, 10);
+        if (da !== db) return db.localeCompare(da);
+        return Number(b.Hodometro_Atual || 0) - Number(a.Hodometro_Atual || 0);
       });
 
       const totGasto = filtrados.reduce((acc, a) => acc + Number(a.Valor_Total || 0), 0);
       const totLitros = filtrados.reduce((acc, a) => acc + Number(a.Litros || 0), 0);
-      const totKm = filtrados.reduce((acc, a) => acc + Number(a.KM_Rodados || 0), 0);
-      const mediaGeral = totLitros > 0 && totKm > 0 ? totKm / totLitros : 0;
+
+      // Cálculo de Média Geral (km/L): (Odômetro Atual - Odômetro do Último Abastecimento Anterior) / Litros do abastecimento atual
+      // Quando há múltiplos registros filtrados com trechos válidos, soma (KM_Rodados de cada trecho válido) / (Litros abastecidos nesses trechos)
+      let kmTrechosValidos = 0;
+      let litrosTrechosValidos = 0;
+      filtrados.forEach(a => {
+        const hAtu = Number(a.Hodometro_Atual || 0);
+        const hAnt = Number(a.Hodometro_Anterior || 0);
+        const km = (hAtu > 0 && hAnt > 0 && hAtu > hAnt) ? (hAtu - hAnt) : Number(a.KM_Rodados || 0);
+        const lit = Number(a.Litros || 0);
+        if (km > 0 && lit > 0) {
+          kmTrechosValidos += km;
+          litrosTrechosValidos += lit;
+        }
+      });
+      const mediaGeral = litrosTrechosValidos > 0 ? (kmTrechosValidos / litrosTrechosValidos) : 0;
       const precoMedio = totLitros > 0 ? totGasto / totLitros : 0;
 
       document.getElementById('abastKpiGasto').textContent = formatarMoeda(totGasto);
@@ -3704,7 +3731,7 @@
       document.getElementById('abastKpiMedia').textContent = `${mediaGeral.toFixed(2).replace('.', ',')} km/L`;
       document.getElementById('abastKpiPrecoMedio').textContent = formatarMoeda(precoMedio);
 
-      const lista = filtrados.slice().reverse();
+      const lista = filtrados;
       if (!lista.length) {
         container.innerHTML = `<div class="p-8 text-center space-y-1"><p class="text-sm font-semibold text-slate-700">Nenhum abastecimento registrado</p><p class="text-xs text-slate-500">Clique em <strong>Novo Abastecimento</strong> para lançar diesel e acompanhar o consumo.</p></div>`;
         return;
@@ -3778,6 +3805,10 @@
         if (state.freteStatusFiltro !== 'TODOS' && f.Status_Viagem !== state.freteStatusFiltro) return false;
         if (busca && !`${f.Origem_Destino} ${f.Num_NF} ${f.Status_Viagem}`.toLowerCase().includes(busca)) return false;
         return true;
+      }).sort((a, b) => {
+        const da = String(a.Data_Carregamento || '').slice(0, 10);
+        const db = String(b.Data_Carregamento || '').slice(0, 10);
+        return db.localeCompare(da);
       });
 
       const rec = filtrados.reduce((acc, f) => acc + Number(f.Valor_Frete || 0), 0);
@@ -3789,7 +3820,7 @@
       document.getElementById('frtKpiLucro').textContent = formatarMoeda(rec - cus);
       document.getElementById('frtKpiKm').textContent = `${km.toLocaleString('pt-BR')} km`;
 
-      const lista = filtrados.slice().reverse();
+      const lista = filtrados;
       if (!lista.length) {
         container.innerHTML = `<div class="p-8 text-center text-xs text-slate-500">Nenhum frete encontrado para os filtros aplicados.</div>`;
         return;
@@ -3979,6 +4010,13 @@
       const idx = (state.db.fretes || []).findIndex(x => x.ID_Frete === reg.ID_Frete);
       if (idx >= 0) state.db.fretes[idx] = Object.assign(state.db.fretes[idx], reg);
       else state.db.fretes.push(reg);
+
+      // Ordena automaticamente os fretes por ordem de data ao gravar
+      state.db.fretes.sort((a, b) => {
+        const da = String(a.Data_Carregamento || '').slice(0, 10);
+        const db = String(b.Data_Carregamento || '').slice(0, 10);
+        return da.localeCompare(db);
+      });
 
       // Sincroniza receita do frete na carteira (Recebido ou A Receber)
       if (reg.Status_Viagem !== 'Cancelado' && valorFrete > 0) {
@@ -4831,7 +4869,7 @@
                   ${veic ? `<span class="font-mono-num text-[11px] text-slate-600">${veic.Placa}</span>` : ''}
                 </div>
                 <div class="text-[11px] text-slate-600">
-                  Categoria: <strong>${m.Categoria || '-'}</strong> ${Number(m.Total_Parcelas) > 1 ? `• Parcela ${m.Parcela_Atual}/${m.Total_Parcelas}` : ''}
+                  Categoria: <strong>${m.Categoria || '-'}</strong> ${m.Fornecedor ? `• Fornecedor: <strong>${m.Fornecedor}</strong>` : ''} ${Number(m.Total_Parcelas) > 1 ? `• Parcela ${m.Parcela_Atual}/${m.Total_Parcelas}` : ''}
                 </div>
                 <div class="flex flex-wrap gap-2 pt-1">
                   <button onclick="alternarBaixaMovimentacaoCaixa('${m.ID_Mov}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold cursor-pointer">
@@ -4880,8 +4918,10 @@
                     </td>
                     <td class="py-3 px-4 text-slate-600">${m.Categoria || '-'}</td>
                     <td class="py-3 px-4 font-bold text-slate-900">
-                      ${m.Descricao || m.Categoria || '-'}
-                      ${Number(m.Total_Parcelas) > 1 ? `<span class="ml-1.5 text-[10px] font-mono-num px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700">${m.Parcela_Atual}/${m.Total_Parcelas}</span>` : ''}
+                      <div>${m.Descricao || m.Categoria || '-'}
+                        ${Number(m.Total_Parcelas) > 1 ? `<span class="ml-1.5 text-[10px] font-mono-num px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700">${m.Parcela_Atual}/${m.Total_Parcelas}</span>` : ''}
+                      </div>
+                      ${m.Fornecedor ? `<div class="text-[11px] font-normal text-slate-500">Fornecedor: ${m.Fornecedor}</div>` : ''}
                     </td>
                     <td class="py-3 px-4" onclick="event.stopPropagation()">
                       <button onclick="alternarBaixaMovimentacaoCaixa('${m.ID_Mov}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold cursor-pointer ${
@@ -4945,6 +4985,7 @@
       const editId = (existente && !isDuplicacao) ? existente.ID_Mov : '';
       const veiculos = state.db.veiculos || [];
       const motoristas = state.db.usuarios || [];
+      const fornecedores = state.db.fornecedores || [];
       const hoje = new Date().toISOString().slice(0, 10);
       const carteiraDef = existente?.Carteira || (state.caixaVisaoCarteira === 'MOTORISTA' ? 'MOTORISTA' : 'VEICULO');
 
@@ -4984,10 +5025,17 @@
             <input id="cx_categoria" type="text" value="${existente?.Categoria || ''}" placeholder="Ex.: Frete, Seguro, Alimentação, Pró-labore..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
           </div>
           <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Fornecedor (opcional)</label>
+            <input id="cx_fornecedor" list="cx_fornecedores_datalist" type="text" value="${existente?.Fornecedor || ''}" placeholder="Selecione ou digite o fornecedor..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
+            <datalist id="cx_fornecedores_datalist">
+              ${fornecedores.map(fn => `<option value="${fn.Nome}"></option>`).join('')}
+            </datalist>
+          </div>
+          <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Valor (R$)</label>
             <input id="cx_valor" type="number" step="0.01" value="${existente?.Valor || ''}" placeholder="0,00" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-mono-num font-bold" />
           </div>
-          <div class="sm:col-span-2">
+          <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Descrição</label>
             <input id="cx_descricao" type="text" value="${existente?.Descricao || ''}" placeholder="Detalhe do lançamento..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
           </div>
@@ -5042,6 +5090,7 @@
       const veiculoId = document.getElementById('cx_veiculo').value;
       const motoristaId = document.getElementById('cx_motorista').value;
       const categoria = document.getElementById('cx_categoria').value.trim() || (tipo === 'RECEITA' ? 'Outras Receitas' : 'Despesa Geral');
+      const fornecedor = document.getElementById('cx_fornecedor')?.value.trim() || '';
       const valor = Number(document.getElementById('cx_valor').value || 0);
       const descricao = document.getElementById('cx_descricao').value.trim();
       const data = document.getElementById('cx_data').value;
@@ -5067,6 +5116,7 @@
             ID_Veiculo: veiculoId,
             ID_Motorista: motoristaId,
             Categoria: categoria,
+            Fornecedor: fornecedor,
             Valor: valor,
             Descricao: descricao,
             Data_Vencimento: data,
@@ -5094,6 +5144,7 @@
             Carteira: carteira,
             Tipo: tipo,
             Categoria: categoria,
+            Fornecedor: fornecedor,
             Descricao: parcelas > 1 ? `${descricao} (${p}/${parcelas})` : descricao,
             Valor: valorParcela,
             Parcela_Atual: p,
