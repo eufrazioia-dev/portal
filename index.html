@@ -298,7 +298,7 @@
             <span>Base Conectada</span>
             <span class="text-emerald-400 font-semibold">● Sheets API</span>
           </div>
-          <div class="text-xs font-medium text-slate-200 truncate-single">17 tabelas estruturadas</div>
+          <div class="text-xs font-medium text-slate-200 truncate-single">18 tabelas estruturadas</div>
         </div>
       </aside>
 
@@ -328,9 +328,9 @@
                 <i data-lucide="wallet" class="w-4 h-4 text-slate-500"></i>
                 <span>Caixa</span>
               </button>
-              <button onclick="irParaModulo('cadastros'); trocarSubabaCadastro('rotas')" class="shrink-0 inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition cursor-pointer">
-                <i data-lucide="map-pin" class="w-4 h-4 text-slate-500"></i>
-                <span>Rotas</span>
+              <button onclick="irParaModulo('manutencao')" class="shrink-0 inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition cursor-pointer">
+                <i data-lucide="wrench" class="w-4 h-4 text-slate-500"></i>
+                <span>Oficina</span>
               </button>
               <button onclick="irParaModulo('pneus')" class="shrink-0 inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition cursor-pointer">
                 <i data-lucide="disc" class="w-4 h-4 text-slate-500"></i>
@@ -432,7 +432,7 @@
                 </div>
                 <div>
                   <h2 class="text-sm font-bold text-slate-900">Central de Alertas &amp; Conformidade</h2>
-                  <p class="text-[11px] text-slate-500">Monitoramento automático de CNH, CRLV, RNTRC, certificados e rodízio de pneus</p>
+                  <p class="text-[11px] text-slate-500">Monitoramento automático de CNH, CRLV, RNTRC, preventivas de óleo/freios e pneus</p>
                 </div>
               </div>
               <span id="alertasCountPill" class="text-xs font-mono-num px-3 py-1 rounded-full bg-slate-100 text-slate-700 font-semibold">0 alertas</span>
@@ -487,7 +487,6 @@
             </div>
           </div>
 
-          <!-- Botões de Toque Generoso (1 mão na cabine) -->
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
             <button onclick="abrirAcaoEstrada('abastecer')" class="card-enterprise card-enterprise-hover rounded-2xl p-5 text-left flex flex-col justify-between min-h-[120px] cursor-pointer group">
               <div class="w-11 h-11 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-600/20 group-hover:scale-105 transition">
@@ -515,7 +514,7 @@
               </div>
               <div class="mt-4">
                 <div class="font-bold text-sm text-slate-900">Ocorrência / Pneu</div>
-                <div class="text-[11px] text-slate-500 mt-0.5">Borracharia e pedágio</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Borracharia e oficina</div>
               </div>
             </button>
 
@@ -635,7 +634,6 @@
             </div>
           </div>
 
-          <!-- Totalizadores Compactos 2x2 no Celular / 4 Colunas no PC -->
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <div class="card-enterprise rounded-2xl p-3.5 sm:p-4">
               <div class="text-[11px] font-semibold text-slate-500">Total Gasto</div>
@@ -655,7 +653,6 @@
             </div>
           </div>
 
-          <!-- Barra de Filtros Dinâmicos & Consulta de Consumo (4 Modos) -->
           <div id="abastFiltrosWrapper" class="hidden lg:block card-enterprise rounded-2xl p-4 space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
               <div>
@@ -689,7 +686,6 @@
               </div>
             </div>
 
-            <!-- Campos Extras para Modo INTERVALO_KM -->
             <div id="abastBoxIntervaloKm" class="hidden pt-2 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
               <div>
                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">KM Inicial (X)</label>
@@ -704,7 +700,6 @@
               </div>
             </div>
 
-            <!-- Campos Extras para Modo POR_VIAGEM (Comparativo Rota x Média Geral) -->
             <div id="abastBoxPorViagem" class="hidden pt-2 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
               <div>
                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Selecionar Viagem / Frete</label>
@@ -723,27 +718,36 @@
             </div>
           </div>
 
-          <!-- Listagem de Abastecimentos (Mobile 4 colunas em linha única / PC Tabela Completa) -->
           <div id="abastecimentosListaContainer" class="card-enterprise rounded-2xl overflow-hidden"></div>
         </div>
 
         <!-- =============================================================== -->
-        <!-- MÓDULO: MANUTENÇÃO & RATEIO POR KM                              -->
+        <!-- MÓDULO: MANUTENÇÃO, PREVENTIVAS (KM/TEMPO), FREIOS, ÓLEO & PNEUS-->
         <!-- =============================================================== -->
         <div id="mod-manutencao" class="module-view hidden space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <span class="text-[11px] font-bold uppercase tracking-widest text-blue-600">Oficina, Preventiva &amp; Custo/KM</span>
-              <h1 class="text-2xl font-extrabold text-slate-900 mt-0.5">Manutenção &amp; Rateio</h1>
+              <span class="text-[11px] font-bold uppercase tracking-widest text-blue-600">Oficina, Planos por KM / Tempo &amp; Ativos</span>
+              <h1 class="text-2xl font-extrabold text-slate-900 mt-0.5">Manutenção &amp; Preventivas</h1>
             </div>
-            <button
-              type="button"
-              onclick="abrirModalManutencao()"
-              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-sm transition cursor-pointer"
-            >
-              <i data-lucide="plus" class="w-4 h-4"></i>
-              <span>Nova Manutenção</span>
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onclick="abrirModalPlanoPreventivo()"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs font-bold transition cursor-pointer"
+              >
+                <i data-lucide="calendar-check-2" class="w-4 h-4 text-blue-600"></i>
+                <span>+ Regra Preventiva</span>
+              </button>
+              <button
+                type="button"
+                onclick="abrirModalManutencao()"
+                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-sm transition cursor-pointer"
+              >
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>Registrar Serviço / OS</span>
+              </button>
+            </div>
           </div>
 
           <!-- Totalizadores Compactos 2x2 no Celular / 4 Colunas no PC -->
@@ -757,45 +761,75 @@
               <div id="manutKpiCustoKm" class="text-base sm:text-xl font-mono-num font-bold text-amber-600 mt-1">R$ 0,000/km</div>
             </div>
             <div class="card-enterprise rounded-2xl p-3.5 sm:p-4">
-              <div class="text-[11px] font-semibold text-slate-500">Ordens Registradas</div>
+              <div class="text-[11px] font-semibold text-slate-500">Planos Monitorados</div>
               <div id="manutKpiQtd" class="text-base sm:text-xl font-mono-num font-bold text-blue-600 mt-1">0</div>
             </div>
             <div class="card-enterprise rounded-2xl p-3.5 sm:p-4">
-              <div class="text-[11px] font-semibold text-slate-500">Alertas Próxima Troca</div>
-              <div id="manutKpiAlertas" class="text-base sm:text-xl font-mono-num font-bold text-emerald-600 mt-1">0</div>
+              <div class="text-[11px] font-semibold text-slate-500">Alertas Preventivos</div>
+              <div id="manutKpiAlertas" class="text-base sm:text-xl font-mono-num font-bold text-rose-600 mt-1">0</div>
             </div>
           </div>
 
-          <!-- Filtros Rápidos -->
-          <div class="card-enterprise rounded-2xl p-3.5 grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Veículo / Implemento</label>
-              <select id="manutFiltroVeiculo" onchange="renderizarManutencoes()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 text-xs font-semibold">
+          <!-- Navegação interna do Módulo de Manutenção -->
+          <div class="card-enterprise rounded-2xl p-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="inline-flex p-1 rounded-xl bg-slate-100 gap-1 overflow-x-auto no-scrollbar">
+              <button data-manut-tab="preventivas" onclick="trocarSubabaManutencao('preventivas')" class="manut-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm cursor-pointer shrink-0">
+                Agenda Preventiva (KM / Tempo)
+              </button>
+              <button data-manut-tab="ordens" onclick="trocarSubabaManutencao('ordens')" class="manut-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer shrink-0">
+                Ordens de Serviço &amp; Histórico
+              </button>
+              <button data-manut-tab="pneus_hub" onclick="trocarSubabaManutencao('pneus_hub')" class="manut-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer shrink-0">
+                Pneus &amp; Borracharia
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <select id="manutFiltroVeiculo" onchange="renderizarManutencoes()" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 text-xs font-semibold">
                 <option value="">Todos os veículos</option>
               </select>
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Categoria</label>
-              <select id="manutFiltroCategoria" onchange="renderizarManutencoes()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 text-xs font-semibold">
+              <select id="manutFiltroCategoria" onchange="renderizarManutencoes()" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 text-xs font-semibold">
                 <option value="">Todas as categorias</option>
                 <option value="Troca de Óleo">Troca de Óleo</option>
-                <option value="Preventiva">Preventiva</option>
-                <option value="Corretiva">Corretiva</option>
-                <option value="Peça">Peça</option>
-                <option value="Serviço">Serviço</option>
+                <option value="Freios">Freios</option>
+                <option value="Pneus">Pneus</option>
+                <option value="Filtros">Filtros</option>
+                <option value="Preventiva">Preventiva Geral</option>
+                <option value="Corretiva">Corretiva / Oficina</option>
+                <option value="Suspensão / Direção">Suspensão / Direção</option>
+                <option value="Elétrica">Elétrica</option>
               </select>
-            </div>
-            <div class="relative">
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Buscar Peça / Oficina / OS</label>
-              <input id="manutBuscaInput" type="text" oninput="renderizarManutencoes()" placeholder="Filtrar descrição, fornecedor ou NF..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 text-xs" />
+              <input id="manutBuscaInput" type="text" oninput="renderizarManutencoes()" placeholder="Buscar item, oficina ou OS..." class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 text-xs" />
             </div>
           </div>
 
-          <!-- Resumo de Custo/KM por Veículo (usado no Cotador e Fretes) -->
-          <div id="manutResumoVeiculosCard" class="card-enterprise rounded-2xl p-4"></div>
+          <!-- SUBABA 1: AGENDA PREVENTIVA CUSTOMIZÁVEL (KM / TEMPO / HÍBRIDO) -->
+          <div id="manutSubPreventivas" class="space-y-4">
+            <div id="manutPlanosGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            <div id="manutResumoVeiculosCard" class="card-enterprise rounded-2xl p-4"></div>
+          </div>
 
-          <!-- Lista / Tabela de Manutenções -->
-          <div id="manutencoesListaContainer" class="card-enterprise rounded-2xl overflow-hidden"></div>
+          <!-- SUBABA 2: ORDENS DE SERVIÇO & HISTÓRICO -->
+          <div id="manutSubOrdens" class="hidden card-enterprise rounded-2xl overflow-hidden"></div>
+
+          <!-- SUBABA 3: HUB INTEGRADO DE PNEUS & BORRACHARIA DENTRO DE MANUTENÇÃO -->
+          <div id="manutSubPneusHub" class="hidden space-y-4">
+            <div class="card-enterprise rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 class="text-sm font-bold text-slate-900">Gestão Completa de Pneus, Sulcos &amp; Eixos</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Acompanhe o desgaste por posição no diagrama de eixos, controle reformas/vidas ou lance serviços de borracharia.</p>
+              </div>
+              <div class="flex flex-wrap gap-2 shrink-0">
+                <button type="button" onclick="abrirModalBorrachariaPneus()" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold cursor-pointer">
+                  + Borracharia Multi-Pneus
+                </button>
+                <button type="button" onclick="irParaModulo('pneus')" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer">
+                  Abrir Mapa de Eixos ➔
+                </button>
+              </div>
+            </div>
+            <div id="manutPneusResumoLista" class="card-enterprise rounded-2xl overflow-hidden"></div>
+          </div>
         </div>
 
         <!-- =============================================================== -->
@@ -817,9 +851,7 @@
             </div>
           </div>
 
-          <!-- SUBABA 1: SIMULADOR PRÉ-VIAGEM -->
           <div id="simSubSimular" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <!-- Painel de Parâmetros da Viagem -->
             <div class="lg:col-span-7 card-enterprise rounded-2xl p-5 space-y-4">
               <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <h2 class="text-sm font-bold text-slate-900">1. Parâmetros do Trajeto &amp; Conjunto</h2>
@@ -862,7 +894,6 @@
                 </div>
               </div>
 
-              <!-- Roteirização & Distância -->
               <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <span class="text-xs font-bold text-slate-800">Distância, Retorno &amp; Pedágios</span>
@@ -901,7 +932,6 @@
                 </div>
               </div>
 
-              <!-- Premissas de Custo e Margem -->
               <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 <div>
                   <label class="block text-[11px] font-semibold text-slate-600 mb-1">Média (km/L)</label>
@@ -922,7 +952,6 @@
               </div>
             </div>
 
-            <!-- Painel Executivo de Viabilidade & Preço Sugerido -->
             <div class="lg:col-span-5 space-y-4">
               <div class="rounded-2xl p-5 sm:p-6 text-white bg-enterprise-grid shadow-lg shadow-slate-900/15 space-y-4">
                 <div class="flex items-center justify-between">
@@ -949,7 +978,6 @@
                   </div>
                 </div>
 
-                <!-- Decomposição detalhada de custos -->
                 <div class="space-y-1.5 text-xs pt-1">
                   <div class="flex justify-between text-slate-300">
                     <span>Combustível (<span id="simResLitros" class="font-mono-num">0 L</span>)</span>
@@ -994,7 +1022,6 @@
             </div>
           </div>
 
-          <!-- SUBABA 2: COMPARATIVO ORÇADO × REALIZADO -->
           <div id="simSubComparativo" class="hidden card-enterprise rounded-2xl p-5 space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
               <div>
@@ -1038,7 +1065,6 @@
             </div>
           </div>
 
-          <!-- Seletor de Carteiras & Filtro de Entidade -->
           <div class="card-enterprise rounded-2xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div class="inline-flex p-1 rounded-xl bg-slate-100 gap-1 overflow-x-auto no-scrollbar">
               <button data-cx-carteira="VEICULO" onclick="trocarVisaoCarteiraCaixa('VEICULO')" class="cx-wallet-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm cursor-pointer shrink-0">
@@ -1064,7 +1090,6 @@
             </div>
           </div>
 
-          <!-- Painel Executivo do Caixa + Barra Proporcional -->
           <div class="rounded-2xl p-5 sm:p-6 text-white bg-enterprise-grid shadow-lg shadow-slate-900/15 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span id="cxPainelSubtitulo" class="text-[11px] font-bold uppercase tracking-widest text-blue-300">
@@ -1095,7 +1120,6 @@
               </div>
             </div>
 
-            <!-- Barra Visual Proporcional: Custos x Retiradas x Saldo Livre -->
             <div class="space-y-1.5 pt-2 border-t border-white/10">
               <div class="flex items-center justify-between text-[11px] text-slate-300">
                 <span>Composição do Caixa</span>
@@ -1109,7 +1133,6 @@
             </div>
           </div>
 
-          <!-- Cartões Mensais Enxutos (Clicáveis para filtrar o mês) -->
           <div class="space-y-2">
             <div class="flex items-center justify-between">
               <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Resumo Mensal (clique para filtrar extrato)</h2>
@@ -1120,7 +1143,6 @@
             <div id="cxCartoesMensais" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
           </div>
 
-          <!-- Extrato Financeiro (Mobile: Data | Descrição | Valor em linha única; PC: Tabela completa) -->
           <div id="cxExtratoContainer" class="card-enterprise rounded-2xl overflow-hidden"></div>
         </div>
 
@@ -1153,7 +1175,6 @@
             </div>
           </div>
 
-          <!-- Totalizadores Compactos 2x2 no Celular / 4 Colunas no PC -->
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <div class="card-enterprise rounded-2xl p-3.5 sm:p-4">
               <div class="text-[11px] font-semibold text-slate-500">Em Uso na Frota</div>
@@ -1173,7 +1194,6 @@
             </div>
           </div>
 
-          <!-- Navegação interna: Mapa de Eixos vs. Estoque & Inventário vs. Histórico -->
           <div class="card-enterprise rounded-2xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div class="inline-flex p-1 rounded-xl bg-slate-100 gap-1 overflow-x-auto no-scrollbar">
               <button data-pneu-tab="mapa" onclick="trocarSubabaPneus('mapa')" class="pneu-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm cursor-pointer shrink-0">
@@ -1195,13 +1215,8 @@
             </div>
           </div>
 
-          <!-- Subaba 1: Diagrama Interativo de Eixos -->
           <div id="pneuSubMapa" class="card-enterprise rounded-2xl p-5 space-y-4"></div>
-
-          <!-- Subaba 2: Estoque & Inventário Completo -->
           <div id="pneuSubInventario" class="hidden card-enterprise rounded-2xl overflow-hidden"></div>
-
-          <!-- Subaba 3: Histórico de Rodízios, Reformas e Borracharia -->
           <div id="pneuSubHistorico" class="hidden card-enterprise rounded-2xl overflow-hidden"></div>
         </div>
 
@@ -1381,8 +1396,8 @@
       { id: 'fretes', label: 'Fretes & Agenda', short: 'Fretes', icon: 'truck', group: 'Operação' },
       { id: 'abastecimentos', label: 'Abastecimentos', short: 'Diesel', icon: 'fuel', group: 'Operação' },
       { id: 'caixa', label: 'Fluxo de Caixa', short: 'Caixa', icon: 'wallet', group: 'Financeiro & Ativos' },
-      { id: 'pneus', label: 'Gestão de Pneus', short: 'Pneus', icon: 'disc', group: 'Financeiro & Ativos' },
       { id: 'manutencao', label: 'Manutenção', short: 'Oficina', icon: 'wrench', group: 'Financeiro & Ativos' },
+      { id: 'pneus', label: 'Gestão de Pneus', short: 'Pneus', icon: 'disc', group: 'Financeiro & Ativos' },
       { id: 'cadastros', label: 'Cadastros', short: 'Cadastros', icon: 'folder-kanban', group: 'Administração' },
       { id: 'usuarios', label: 'Usuários & Perfis', short: 'Usuários', icon: 'users', group: 'Administração' }
     ];
@@ -1399,6 +1414,7 @@
       activeModule: 'diario_bordo',
       activeCadastroTab: 'veiculos',
       activePneuTab: 'mapa',
+      activeManutTab: 'preventivas',
       expandedRouteId: null,
       expandedFreteId: null,
       expandedAbastId: null,
@@ -1424,7 +1440,7 @@
           { id: 'DESENVOLVEDOR', nome: 'Desenvolvedor', nivel: 1, modulosPermitidos: MODULOS_CATALOGO.map(m => m.id), recursosOcultos: [], podeGerenciarUsuarios: true, podeConfigSistema: 'SIM' },
           { id: 'MASTER', nome: 'Master', nivel: 2, modulosPermitidos: ['diario_bordo','cotador','fretes','abastecimentos','caixa','pneus','manutencao','modo_estrada','cadastros','usuarios'], recursosOcultos: [], podeGerenciarUsuarios: true, podeConfigSistema: 'PARCIAL' },
           { id: 'GESTOR', nome: 'Gestor Operacional', nivel: 3, modulosPermitidos: ['diario_bordo','cotador','fretes','abastecimentos','caixa','pneus','manutencao','modo_estrada','cadastros'], recursosOcultos: [], podeGerenciarUsuarios: false, podeConfigSistema: 'NAO' },
-          { id: 'MOTORISTA', nome: 'Motorista', nivel: 4, modulosPermitidos: ['modo_estrada','diario_bordo','fretes','abastecimentos','pneus','caixa'], recursosOcultos: [], podeGerenciarUsuarios: false, podeConfigSistema: 'NAO' }
+          { id: 'MOTORISTA', nome: 'Motorista', nivel: 4, modulosPermitidos: ['modo_estrada','diario_bordo','fretes','abastecimentos','pneus','manutencao','caixa'], recursosOcultos: [], podeGerenciarUsuarios: false, podeConfigSistema: 'NAO' }
         ],
         usuarios: [],
         organizacoes: [],
@@ -1437,6 +1453,7 @@
         pedagiosViagem: [],
         abastecimentos: [],
         manutencoes: [],
+        planosManutencao: [],
         pneus: [],
         pneusHistorico: [],
         pedagiosAntt: [],
@@ -1532,7 +1549,7 @@
     }
 
     function garantirArraysBase() {
-      ['usuarios','organizacoes','veiculos','motoristas','clientes','fornecedores','rotas','fretes','pedagiosViagem','abastecimentos','manutencoes','pneus','pneusHistorico','pedagiosAntt','anttCoeficientes','movimentacoes','ocorrenciasEstrada'].forEach(k => {
+      ['usuarios','organizacoes','veiculos','motoristas','clientes','fornecedores','rotas','fretes','pedagiosViagem','abastecimentos','manutencoes','planosManutencao','pneus','pneusHistorico','pedagiosAntt','anttCoeficientes','movimentacoes','ocorrenciasEstrada'].forEach(k => {
         if (!Array.isArray(state.db[k])) state.db[k] = [];
       });
     }
@@ -1614,8 +1631,6 @@
     }
 
     async function apiGet(params = {}) {
-      // 1. Tenta fetch() GET simples (sem headers customizados para evitar preflight CORS),
-      // contornando bloqueios de Tracking Prevention do Microsoft Edge e Safari sobre tags <script>.
       try {
         const cleanParams = Object.assign({}, params);
         delete cleanParams.callback;
@@ -1632,11 +1647,8 @@
           const text = await res.text();
           return JSON.parse(text);
         }
-      } catch (e) {
-        // Fallback automático para JSONP caso o ambiente bloqueie fetch cross-origin
-      }
+      } catch (e) {}
 
-      // 2. Fallback JSONP
       return new Promise((resolve, reject) => {
         const cbName = 'portalCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
         const query = new URLSearchParams(Object.assign({}, params, { callback: cbName })).toString();
@@ -1672,7 +1684,6 @@
         salvarCacheLocal();
         return { ok: true, queued: true };
       }
-      // Usa GET/JSONP para registros JSON (evita bloqueio CORS/redirect do Apps Script) e POST para upload binário
       if (payload.action !== 'uploadArquivo') {
         try {
           const queryParams = { action: payload.action };
@@ -1758,6 +1769,9 @@
       }
       if (acao === 'registrarAbastecimento' || tabela === 'Abastecimentos') {
         return { titulo: `Abastecimento: ${rec.Posto || 'Diesel'}`, detalhe: `${Number(rec.Litros || 0).toFixed(1)} L • ${formatarMoeda(rec.Valor_Total)}` };
+      }
+      if (tabela === 'Planos_Manutencao') {
+        return { titulo: `Regra Preventiva: ${rec.Nome_Plano || ''}`, detalhe: `${rec.Categoria || ''} • Critério: ${rec.Criterio || ''}` };
       }
       if (acao === 'registrarManutencao' || tabela === 'Manutencoes') {
         return { titulo: `Manutenção: ${rec.Descricao || rec.Categoria || 'Serviço'}`, detalhe: `${formatarMoeda(rec.Valor_Total)}` };
@@ -2225,7 +2239,7 @@
 
     /**
      * =======================================================================
-     * DIÁRIO DE BORDO & ALERTAS DE DOCUMENTOS
+     * DIÁRIO DE BORDO & ALERTAS DE DOCUMENTOS + PREVENTIVAS
      * =======================================================================
      */
     function abrirUltimoFreteHero() {
@@ -2320,14 +2334,14 @@
       if (pill) pill.textContent = `${alertas.length} alerta(s)`;
       if (box) {
         if (!alertas.length) {
-          box.innerHTML = `<div class="p-3 rounded-xl bg-slate-50 text-slate-500">Todos os documentos monitorados estão em conformidade para os próximos ${diasLimite} dias.</div>`;
+          box.innerHTML = `<div class="p-3 rounded-xl bg-slate-50 text-slate-500">Todos os documentos e planos preventivos estão em conformidade para os próximos ${diasLimite} dias.</div>`;
         } else {
           box.innerHTML = alertas.map(a => `
-            <div onclick="irParaModulo('cadastros')" class="p-3 rounded-xl border flex items-center justify-between gap-2 cursor-pointer ${
+            <div onclick="irParaModulo('${a.modulo || 'cadastros'}')" class="p-3 rounded-xl border flex items-center justify-between gap-2 cursor-pointer ${
               a.critico ? 'bg-red-50 border-red-200 text-red-800' : 'bg-amber-50 border-amber-200 text-amber-800'
             }">
               <div>
-                <span class="font-bold">${a.critico ? 'VENCIDO' : 'VENCE EM ' + a.dias + 'D'}:</span>
+                <span class="font-bold">${a.badge || (a.critico ? 'VENCIDO' : 'VENCE EM ' + a.dias + 'D')}:</span>
                 <span>${a.titulo}</span>
               </div>
               <span class="text-[11px] font-mono-num font-semibold">${a.data}</span>
@@ -2342,7 +2356,7 @@
       hoje.setHours(0, 0, 0, 0);
       const lista = [];
 
-      const checarData = (dataStr, titulo) => {
+      const checarData = (dataStr, titulo, modulo = 'cadastros') => {
         if (!dataStr) return;
         const dt = new Date(String(dataStr).slice(0, 10) + 'T00:00:00');
         if (isNaN(dt.getTime())) return;
@@ -2352,25 +2366,43 @@
             titulo,
             data: dt.toLocaleDateString('pt-BR'),
             dias: diffDias,
-            critico: diffDias < 0
+            critico: diffDias < 0,
+            modulo
           });
         }
       };
 
       (state.db.veiculos || []).forEach(v => {
         const label = `Veículo ${v.Placa || v.Modelo}`;
-        checarData(v.Venc_CRLV, `${label} — CRLV`);
-        checarData(v.Venc_Cronotacografo, `${label} — Cronotacógrafo`);
-        checarData(v.Venc_RNTRC, `${label} — RNTRC`);
-        checarData(v.Venc_Seguro, `${label} — Seguro`);
-        checarData(v.Venc_AET, `${label} — AET`);
+        checarData(v.Venc_CRLV, `${label} — CRLV`, 'cadastros');
+        checarData(v.Venc_Cronotacografo, `${label} — Cronotacógrafo`, 'cadastros');
+        checarData(v.Venc_RNTRC, `${label} — RNTRC`, 'cadastros');
+        checarData(v.Venc_Seguro, `${label} — Seguro`, 'cadastros');
+        checarData(v.Venc_AET, `${label} — AET`, 'cadastros');
       });
 
       (state.db.usuarios || []).forEach(m => {
         const label = `Motorista ${m.Nome}`;
-        checarData(m.Venc_CNH, `${label} — CNH`);
-        checarData(m.Venc_Toxicologico, `${label} — Toxicológico`);
-        checarData(m.Venc_MOPP, `${label} — MOPP`);
+        checarData(m.Venc_CNH, `${label} — CNH`, 'cadastros');
+        checarData(m.Venc_Toxicologico, `${label} — Toxicológico`, 'cadastros');
+        checarData(m.Venc_MOPP, `${label} — MOPP`, 'cadastros');
+      });
+
+      // Alertas de Planos Preventivos (KM ou Tempo)
+      (state.db.planosManutencao || []).forEach(pl => {
+        if (pl.Ativo === 'NAO') return;
+        const status = avaliarStatusPlanoPreventivo(pl);
+        if (status.nivel === 'vencido' || status.nivel === 'alerta') {
+          const veic = (state.db.veiculos || []).find(v => v.ID_Veiculo === pl.ID_Veiculo);
+          lista.push({
+            titulo: `Manutenção (${veic ? veic.Placa : 'Veículo'}) — ${pl.Nome_Plano}`,
+            data: status.resumoCurto,
+            dias: 0,
+            critico: status.nivel === 'vencido',
+            badge: status.nivel === 'vencido' ? 'MANUTENÇÃO VENCIDA' : 'PREVENTIVA PRÓXIMA',
+            modulo: 'manutencao'
+          });
+        }
       });
 
       return lista;
@@ -2378,7 +2410,7 @@
 
     /**
      * =======================================================================
-     * MÓDULO DE CADASTROS (VEÍCULOS, MOTORISTAS, CLIENTES, ROTAS)
+     * MÓDULO DE CADASTROS (VEÍCULOS, MOTORISTAS, CLIENTES, FORNECEDORES, ROTAS)
      * =======================================================================
      */
     function trocarSubabaCadastro(tab) {
@@ -2914,6 +2946,7 @@
       fecharModal();
       renderizarCadastroAtual();
       renderizarDiarioBordo();
+      renderizarManutencoes();
       mostrarToast(editId ? 'Veículo atualizado!' : 'Veículo registrado na frota!');
       await persistirRegistroNoBanco('Veiculos', 'ID_Veiculo', novoVeic);
     }
@@ -3377,11 +3410,17 @@
       }
 
       if (tipo === 'ocorrencia') {
-        irParaModulo('pneus');
-        abrirModalBorrachariaPneus(vAtual.ID_Veiculo);
+        irParaModulo('manutencao');
+        abrirModalManutencao(null, null, vAtual.ID_Veiculo);
         return;
       }
     }
+
+    /**
+     * =======================================================================
+     * MÓDULO: ABASTECIMENTOS
+     * =======================================================================
+     */
     function abrirModalAbastecimento(abastId = null, prefillVeiculoId = null) {
       const veiculos = state.db.veiculos || [];
       if (!veiculos.length) {
@@ -3641,6 +3680,7 @@
       renderizarAbastecimentos();
       renderizarModoEstrada();
       renderizarFluxoCaixa();
+      renderizarManutencoes();
       mostrarToast(editId ? 'Abastecimento atualizado!' : 'Abastecimento salvo e lançado no caixa!');
       await persistirRegistroNoBanco('Abastecimentos', 'ID_Abastecimento', regAtualizado);
     }
@@ -3709,8 +3749,6 @@
       const totGasto = filtrados.reduce((acc, a) => acc + Number(a.Valor_Total || 0), 0);
       const totLitros = filtrados.reduce((acc, a) => acc + Number(a.Litros || 0), 0);
 
-      // Cálculo de Média Geral (km/L): (Odômetro Atual - Odômetro do Último Abastecimento Anterior) / Litros do abastecimento atual
-      // Quando há múltiplos registros filtrados com trechos válidos, soma (KM_Rodados de cada trecho válido) / (Litros abastecidos nesses trechos)
       let kmTrechosValidos = 0;
       let litrosTrechosValidos = 0;
       filtrados.forEach(a => {
@@ -3984,9 +4022,6 @@
       const valorFrete = Number(document.getElementById('drw_valor_frete').value || 0);
       const veicId = document.getElementById('drw_veiculo').value;
 
-      const existente = editId ? (state.db.fretes || []).find(x => x.ID_Frete === editId) : null;
-      const jaRecebidoAntes = existente?.Status_Recebimento === 'Recebido';
-
       const reg = {
         ID_Frete: editId || ('FRT-' + Date.now()),
         ID_Rota: document.getElementById('drw_rota').value,
@@ -4011,14 +4046,12 @@
       if (idx >= 0) state.db.fretes[idx] = Object.assign(state.db.fretes[idx], reg);
       else state.db.fretes.push(reg);
 
-      // Ordena automaticamente os fretes por ordem de data ao gravar
       state.db.fretes.sort((a, b) => {
         const da = String(a.Data_Carregamento || '').slice(0, 10);
         const db = String(b.Data_Carregamento || '').slice(0, 10);
         return da.localeCompare(db);
       });
 
-      // Sincroniza receita do frete na carteira (Recebido ou A Receber)
       if (reg.Status_Viagem !== 'Cancelado' && valorFrete > 0) {
         const movExistente = (state.db.movimentacoes || []).find(m => m.ID_Frete === reg.ID_Frete && m.Tipo === 'RECEITA');
         if (movExistente) {
@@ -4066,15 +4099,124 @@
       renderizarDiarioBordo();
       renderizarModoEstrada();
       renderizarFluxoCaixa();
+      renderizarManutencoes();
       mostrarToast('Frete salvo com sucesso!');
       await persistirRegistroNoBanco('Fretes', 'ID_Frete', reg);
     }
 
     /**
      * =======================================================================
-     * MÓDULO: MANUTENÇÃO & RATEIO POR KM
+     * MÓDULO: MANUTENÇÃO, PLANOS PREVENTIVOS (KM/TEMPO), ÓLEO, FREIOS & PNEUS
      * =======================================================================
      */
+    function trocarSubabaManutencao(tab) {
+      state.activeManutTab = tab;
+      document.querySelectorAll('.manut-tab-btn').forEach(btn => {
+        const active = btn.dataset.manutTab === tab;
+        btn.className = `manut-tab-btn px-3.5 py-1.5 rounded-lg text-xs cursor-pointer shrink-0 transition ${
+          active ? 'font-bold bg-white text-slate-900 shadow-sm' : 'font-semibold text-slate-600 hover:text-slate-900'
+        }`;
+      });
+      document.getElementById('manutSubPreventivas')?.classList.toggle('hidden', tab !== 'preventivas');
+      document.getElementById('manutSubOrdens')?.classList.toggle('hidden', tab !== 'ordens');
+      document.getElementById('manutSubPneusHub')?.classList.toggle('hidden', tab !== 'pneus_hub');
+      renderizarManutencoes();
+    }
+
+    function somarMesesDataIso(dataIso, meses) {
+      const base = dataIso ? new Date(String(dataIso).slice(0, 10) + 'T12:00:00') : new Date();
+      if (isNaN(base.getTime())) return '';
+      base.setMonth(base.getMonth() + Number(meses || 0));
+      return base.toISOString().slice(0, 10);
+    }
+
+    function avaliarStatusPlanoPreventivo(plano) {
+      const veic = (state.db.veiculos || []).find(v => v.ID_Veiculo === plano.ID_Veiculo);
+      const hodoAtual = Number(veic?.Hodometro_Atual || 0);
+      const hoje = new Date();
+      hoje.setHours(0, 0, 0, 0);
+
+      const crit = plano.Criterio || 'KM_OU_TEMPO';
+      const usaKm = crit === 'KM' || crit === 'KM_OU_TEMPO';
+      const usaTempo = crit === 'TEMPO' || crit === 'KM_OU_TEMPO';
+
+      let kmRestante = null;
+      let pctKm = 0;
+      const kmProx = Number(plano.KM_Proxima || 0);
+      const intKm = Number(plano.Intervalo_KM || 0);
+      const antKm = Number(plano.Alerta_Antecedencia_KM || 1000);
+
+      if (usaKm && kmProx > 0) {
+        kmRestante = kmProx - hodoAtual;
+        const kmUlt = Number(plano.KM_Ultima || Math.max(0, kmProx - intKm));
+        const ciclo = Math.max(1, kmProx - kmUlt);
+        pctKm = Math.max(0, Math.min(100, Math.round(((hodoAtual - kmUlt) / ciclo) * 100)));
+      }
+
+      let diasRestantes = null;
+      let pctTempo = 0;
+      const dtProxStr = String(plano.Data_Proxima || '').slice(0, 10);
+      const antDias = Number(plano.Alerta_Antecedencia_Dias || 15);
+
+      if (usaTempo && dtProxStr) {
+        const dtProx = new Date(dtProxStr + 'T00:00:00');
+        if (!isNaN(dtProx.getTime())) {
+          diasRestantes = Math.ceil((dtProx - hoje) / (1000 * 60 * 60 * 24));
+          const dtUltStr = String(plano.Data_Ultima || '').slice(0, 10);
+          if (dtUltStr) {
+            const dtUlt = new Date(dtUltStr + 'T00:00:00');
+            const cicloDias = Math.max(1, Math.ceil((dtProx - dtUlt) / (1000 * 60 * 60 * 24)));
+            const decorrido = Math.ceil((hoje - dtUlt) / (1000 * 60 * 60 * 24));
+            pctTempo = Math.max(0, Math.min(100, Math.round((decorrido / cicloDias) * 100)));
+          } else {
+            pctTempo = diasRestantes <= 0 ? 100 : (diasRestantes <= antDias ? 85 : 40);
+          }
+        }
+      }
+
+      const vencidoKm = usaKm && kmRestante !== null && kmRestante <= 0;
+      const vencidoTempo = usaTempo && diasRestantes !== null && diasRestantes <= 0;
+      const alertaKm = usaKm && kmRestante !== null && kmRestante > 0 && kmRestante <= antKm;
+      const alertaTempo = usaTempo && diasRestantes !== null && diasRestantes > 0 && diasRestantes <= antDias;
+
+      let nivel = 'ok';
+      if (vencidoKm || vencidoTempo) nivel = 'vencido';
+      else if (alertaKm || alertaTempo) nivel = 'alerta';
+
+      const partes = [];
+      if (usaKm && kmRestante !== null) {
+        partes.push(kmRestante <= 0
+          ? `Excedeu ${Math.abs(kmRestante).toLocaleString('pt-BR')} km`
+          : `Faltam ${kmRestante.toLocaleString('pt-BR')} km (até ${kmProx.toLocaleString('pt-BR')} km)`);
+      }
+      if (usaTempo && diasRestantes !== null) {
+        const dtBr = dtProxStr.split('-').reverse().join('/');
+        partes.push(diasRestantes <= 0
+          ? `Venceu há ${Math.abs(diasRestantes)} dia(s) (${dtBr})`
+          : `Faltam ${diasRestantes} dia(s) (${dtBr})`);
+      }
+
+      const progresso = Math.max(pctKm, pctTempo);
+      return {
+        nivel,
+        progresso,
+        kmRestante,
+        diasRestantes,
+        detalheTexto: partes.join(' • ') || 'Sem meta definida',
+        resumoCurto: partes[0] || ''
+      };
+    }
+
+    function iconeCategoriaManutencao(cat) {
+      const c = String(cat || '').toLowerCase();
+      if (c.includes('óleo') || c.includes('oleo')) return 'droplet';
+      if (c.includes('freio')) return 'octagon-alert';
+      if (c.includes('pneu')) return 'disc';
+      if (c.includes('filtro')) return 'filter';
+      if (c.includes('elétrica') || c.includes('eletrica')) return 'zap';
+      return 'wrench';
+    }
+
     function obterCustoKmManutencaoConjunto(veiculoId) {
       const veic = (state.db.veiculos || []).find(v => v.ID_Veiculo === veiculoId);
       const ids = [veiculoId];
@@ -4094,9 +4236,6 @@
     }
 
     function renderizarManutencoes() {
-      const container = document.getElementById('manutencoesListaContainer');
-      if (!container) return;
-
       const selVeic = document.getElementById('manutFiltroVeiculo');
       if (selVeic) {
         const cur = selVeic.value;
@@ -4107,24 +4246,121 @@
       const cat = document.getElementById('manutFiltroCategoria')?.value || '';
       const busca = (document.getElementById('manutBuscaInput')?.value || '').toLowerCase();
 
-      const filtrados = (state.db.manutencoes || []).filter(m => {
+      const ordensFiltradas = (state.db.manutencoes || []).filter(m => {
         if (vId && m.ID_Veiculo !== vId) return false;
         if (cat && m.Categoria !== cat) return false;
-        if (busca && !`${m.Descricao} ${m.Fornecedor} ${m.Num_OS_NF}`.toLowerCase().includes(busca)) return false;
+        if (busca && !`${m.Descricao} ${m.Fornecedor} ${m.Num_OS_NF} ${m.Categoria}`.toLowerCase().includes(busca)) return false;
         return true;
       });
 
-      const tot = filtrados.reduce((acc, m) => acc + Number(m.Valor_Total || 0), 0);
-      const cKm = filtrados.reduce((acc, m) => acc + Number(m.Custo_Por_KM || 0), 0);
-      document.getElementById('manutKpiTotal').textContent = formatarMoeda(tot);
+      const planosFiltrados = (state.db.planosManutencao || []).filter(pl => {
+        if (pl.Ativo === 'NAO') return false;
+        if (vId && pl.ID_Veiculo !== vId) return false;
+        if (cat && pl.Categoria !== cat) return false;
+        if (busca && !`${pl.Nome_Plano} ${pl.Categoria} ${pl.Fornecedor_Padrao}`.toLowerCase().includes(busca)) return false;
+        return true;
+      });
+
+      const tot = ordensFiltradas.reduce((acc, m) => acc + Number(m.Valor_Total || 0), 0);
+      const cKm = ordensFiltradas.reduce((acc, m) => acc + Number(m.Custo_Por_KM || 0), 0);
+      const planosComStatus = planosFiltrados.map(pl => ({ plano: pl, st: avaliarStatusPlanoPreventivo(pl) }));
+      const qtdAlertas = planosComStatus.filter(x => x.st.nivel === 'vencido' || x.st.nivel === 'alerta').length;
+
+      const kpiTot = document.getElementById('manutKpiTotal');
+      if (!kpiTot) return;
+      kpiTot.textContent = formatarMoeda(tot);
       document.getElementById('manutKpiCustoKm').textContent = `R$ ${cKm.toFixed(3).replace('.', ',')}/km`;
-      document.getElementById('manutKpiQtd').textContent = filtrados.length;
+      document.getElementById('manutKpiQtd').textContent = planosFiltrados.length;
+      document.getElementById('manutKpiAlertas').textContent = qtdAlertas;
+
+      // 1. Subaba Preventivas (KM / Tempo / Híbrido)
+      const planosGrid = document.getElementById('manutPlanosGrid');
+      if (planosGrid) {
+        const ordenados = planosComStatus.sort((a, b) => {
+          const peso = { vencido: 0, alerta: 1, ok: 2 };
+          return peso[a.st.nivel] - peso[b.st.nivel];
+        });
+
+        if (!ordenados.length) {
+          planosGrid.innerHTML = `
+            <div class="md:col-span-2 lg:col-span-3 card-enterprise rounded-2xl p-8 text-center space-y-3">
+              <div class="w-11 h-11 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto">
+                <i data-lucide="calendar-check-2" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Nenhuma regra preventiva cadastrada</h3>
+                <p class="text-xs text-slate-500 mt-1 max-w-md mx-auto">Crie regras customizadas para acompanhar <strong>Troca de Óleo</strong> (ex.: 10.000 km ou 6 meses), <strong>Freios</strong>, <strong>Pneus</strong>, <strong>Filtros</strong> e revisões periódicas.</p>
+              </div>
+              <button type="button" onclick="abrirModalPlanoPreventivo()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer">
+                + Criar Primeira Regra Preventiva
+              </button>
+            </div>
+          `;
+        } else {
+          planosGrid.innerHTML = ordenados.map(({ plano: pl, st }) => {
+            const veic = (state.db.veiculos || []).find(v => v.ID_Veiculo === pl.ID_Veiculo);
+            const badgeCfg = st.nivel === 'vencido'
+              ? { cls: 'bg-red-50 text-red-700 border-red-200', bar: 'bg-red-500', txt: 'VENCIDA' }
+              : st.nivel === 'alerta'
+                ? { cls: 'bg-amber-50 text-amber-800 border-amber-200', bar: 'bg-amber-500', txt: 'PRÓXIMA' }
+                : { cls: 'bg-emerald-50 text-emerald-700 border-emerald-200', bar: 'bg-emerald-500', txt: 'EM DIA' };
+
+            const critLabel = pl.Criterio === 'KM'
+              ? `A cada ${Number(pl.Intervalo_KM || 0).toLocaleString('pt-BR')} km`
+              : pl.Criterio === 'TEMPO'
+                ? `A cada ${pl.Intervalo_Meses || 0} mês(es)`
+                : `A cada ${Number(pl.Intervalo_KM || 0).toLocaleString('pt-BR')} km ou ${pl.Intervalo_Meses || 0} mês(es)`;
+
+            return `
+              <div class="card-enterprise rounded-2xl p-4 flex flex-col justify-between space-y-3 border ${st.nivel === 'vencido' ? 'border-red-200' : st.nivel === 'alerta' ? 'border-amber-200' : 'border-slate-200/80'}">
+                <div class="space-y-2.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+                        <i data-lucide="${iconeCategoriaManutencao(pl.Categoria)}" class="w-4 h-4"></i>
+                      </div>
+                      <div class="min-w-0">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-blue-600">${pl.Categoria} ${veic ? `• ${veic.Placa}` : ''}</div>
+                        <h3 class="text-sm font-bold text-slate-900 truncate-single">${pl.Nome_Plano}</h3>
+                      </div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0 ${badgeCfg.cls}">${badgeCfg.txt}</span>
+                  </div>
+
+                  <div class="text-[11px] text-slate-500">${critLabel}</div>
+
+                  <div class="space-y-1">
+                    <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                      <div style="width: ${st.progresso}%" class="h-full ${badgeCfg.bar} transition-all duration-300"></div>
+                    </div>
+                    <div class="text-[11px] font-semibold ${st.nivel === 'vencido' ? 'text-red-700' : st.nivel === 'alerta' ? 'text-amber-800' : 'text-slate-600'}">
+                      ${st.detalheTexto}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                  <button type="button" onclick="abrirModalManutencao(null, '${pl.ID_Plano}')" class="flex-1 py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer">
+                    Registrar Execução
+                  </button>
+                  <button type="button" onclick="abrirModalPlanoPreventivo('${pl.ID_Plano}')" class="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 cursor-pointer" title="Editar regra">
+                    <i data-lucide="edit-3" class="w-4 h-4"></i>
+                  </button>
+                  <button type="button" onclick="excluirCadastroSeguranca('planosManutencao','Planos_Manutencao','ID_Plano','${pl.ID_Plano}'); renderizarManutencoes();" class="p-2 rounded-xl border border-red-200 hover:bg-red-50 text-red-600 cursor-pointer" title="Excluir regra">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
 
       const resumoBox = document.getElementById('manutResumoVeiculosCard');
       if (resumoBox) {
         const veics = state.db.veiculos || [];
         resumoBox.innerHTML = veics.length ? `
-          <div class="text-xs font-bold text-slate-800 mb-2">Rateio de Manutenção por Veículo</div>
+          <div class="text-xs font-bold text-slate-800 mb-2">Rateio de Manutenção por Veículo (usado no Simulador &amp; Fretes)</div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
             ${veics.map(v => {
               const rateio = obterCustoKmManutencaoConjunto(v.ID_Veiculo);
@@ -4134,81 +4370,322 @@
         ` : `<p class="text-xs text-slate-500">Cadastre veículos para acompanhar o rateio por KM.</p>`;
       }
 
-      const lista = filtrados.slice().reverse();
-      container.innerHTML = lista.length ? `
-        <div class="divide-y divide-slate-100 text-xs">
-          ${lista.map(m => {
-            const veic = (state.db.veiculos || []).find(v => v.ID_Veiculo === m.ID_Veiculo);
-            return `
-              <div class="p-4 flex items-center justify-between gap-3">
-                <div>
-                  <div class="font-bold text-slate-900">${m.Categoria}: ${m.Descricao}</div>
-                  <div class="text-[11px] text-slate-500">${m.Data || ''} • ${veic ? veic.Placa : ''} • Rateio: R$ ${Number(m.Custo_Por_KM || 0).toFixed(3)}/km</div>
+      // 2. Subaba Ordens de Serviço & Histórico
+      const ordensContainer = document.getElementById('manutSubOrdens');
+      if (ordensContainer) {
+        const lista = ordensFiltradas.slice().sort((a, b) => String(b.Data || '').localeCompare(String(a.Data || '')));
+        ordensContainer.innerHTML = lista.length ? `
+          <div class="divide-y divide-slate-100 text-xs">
+            ${lista.map(m => {
+              const veic = (state.db.veiculos || []).find(v => v.ID_Veiculo === m.ID_Veiculo);
+              return `
+                <div class="p-4 flex flex-wrap items-center justify-between gap-3 hover:bg-slate-50/70">
+                  <div class="flex items-center gap-3 min-w-0 flex-1">
+                    <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+                      <i data-lucide="${iconeCategoriaManutencao(m.Categoria)}" class="w-4 h-4"></i>
+                    </div>
+                    <div class="min-w-0">
+                      <div class="font-bold text-slate-900 truncate-single">${m.Categoria}: ${m.Descricao}</div>
+                      <div class="text-[11px] text-slate-500 mt-0.5">
+                        ${m.Data ? String(m.Data).slice(0, 10).split('-').reverse().join('/') : ''}
+                        ${veic ? ` • <strong>${veic.Placa}</strong>` : ''}
+                        ${m.Hodometro ? ` • Hod.: ${Number(m.Hodometro).toLocaleString('pt-BR')} km` : ''}
+                        ${m.Fornecedor ? ` • Oficina/Forn.: ${m.Fornecedor}` : ''}
+                        • Rateio: R$ ${Number(m.Custo_Por_KM || 0).toFixed(3)}/km
+                      </div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="font-mono-num font-bold text-slate-900">${formatarMoeda(m.Valor_Total)}</span>
+                    <button onclick="abrirModalManutencao('${m.ID_Manutencao}')" class="p-1.5 rounded-lg hover:bg-slate-200/70 text-slate-600 cursor-pointer" title="Editar"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
+                    <button onclick="excluirCadastroSeguranca('manutencoes','Manutencoes','ID_Manutencao','${m.ID_Manutencao}'); renderizarManutencoes();" class="p-1.5 rounded-lg hover:bg-red-50 text-red-600 cursor-pointer" title="Excluir"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                  </div>
                 </div>
-                <div class="flex items-center gap-2">
-                  <span class="font-mono-num font-bold text-slate-900">${formatarMoeda(m.Valor_Total)}</span>
-                  <button onclick="excluirCadastroSeguranca('manutencoes','Manutencoes','ID_Manutencao','${m.ID_Manutencao}'); renderizarManutencoes();" class="p-1.5 rounded-lg hover:bg-red-50 text-red-600 cursor-pointer"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              `;
+            }).join('')}
+          </div>
+        ` : `<div class="p-8 text-center text-xs text-slate-500">Nenhuma ordem de serviço registrada ainda.</div>`;
+      }
+
+      // 3. Subaba Hub Pneus & Borracharia
+      const pneusHubBox = document.getElementById('manutPneusResumoLista');
+      if (pneusHubBox) {
+        const pneus = (state.db.pneus || []).filter(p => !vId || p.ID_Veiculo_Atual === vId);
+        pneusHubBox.innerHTML = pneus.length ? `
+          <div class="divide-y divide-slate-100 text-xs">
+            ${pneus.map(p => {
+              const veic = (state.db.veiculos || []).find(v => v.ID_Veiculo === p.ID_Veiculo_Atual);
+              const saude = corSaudeSulco(p.Sulco_Atual_MM);
+              return `
+                <div class="p-4 flex items-center justify-between gap-3">
+                  <div>
+                    <div class="font-bold text-slate-900 font-mono-num">#${p.Codigo_Fogo} <span class="font-sans font-semibold text-slate-600">• ${p.Marca_Modelo || p.Medida || ''}</span></div>
+                    <div class="text-[11px] text-slate-500 mt-0.5">${p.Status_Atual} ${veic ? `• ${veic.Placa} (${p.Posicao_Atual})` : ''} • Custo/KM: R$ ${recalcularCustoKmPneu(p).toFixed(3)}/km</div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-full text-[11px] font-mono-num font-bold border ${saude.bg}">${p.Sulco_Atual_MM || 0} mm</span>
+                  </div>
                 </div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      ` : `<div class="p-8 text-center text-xs text-slate-500">Nenhuma ordem de manutenção registrada ainda.</div>`;
+              `;
+            }).join('')}
+          </div>
+        ` : `<div class="p-8 text-center text-xs text-slate-500">Nenhum pneu vinculado a este filtro.</div>`;
+      }
+
       refreshIcons();
     }
 
-    function abrirModalManutencao() {
+    function abrirModalPlanoPreventivo(planoId = null) {
+      const veics = state.db.veiculos || [];
+      if (!veics.length) {
+        mostrarToast('Cadastre ao menos um veículo antes de criar uma regra preventiva.');
+        return;
+      }
+
+      const existente = planoId ? (state.db.planosManutencao || []).find(p => p.ID_Plano === planoId) : null;
+      const veicDefault = existente?.ID_Veiculo || document.getElementById('manutFiltroVeiculo')?.value || veics[0].ID_Veiculo;
+      const veicObj = veics.find(v => v.ID_Veiculo === veicDefault) || veics[0];
+      const hoje = new Date().toISOString().slice(0, 10);
+      const critDef = existente?.Criterio || 'KM_OU_TEMPO';
+
+      document.getElementById('modalTitle').textContent = existente ? `Editar Regra — ${existente.Nome_Plano}` : 'Nova Regra Preventiva Customizável';
+      document.getElementById('modalBody').innerHTML = `
+        <input type="hidden" id="pl_edit_id" value="${existente ? existente.ID_Plano : ''}" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Veículo / Implemento</label>
+            <select id="pl_veiculo" onchange="aoTrocarVeiculoPlano(this.value)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold">
+              ${veics.map(v => `<option value="${v.ID_Veiculo}" ${v.ID_Veiculo === veicDefault ? 'selected' : ''}>${v.Placa} — ${v.Modelo || v.Tipo_Veiculo}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Categoria</label>
+            <select id="pl_categoria" onchange="sugerirNomePlanoPreventivo()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold">
+              ${['Troca de Óleo', 'Freios', 'Pneus', 'Filtros', 'Preventiva', 'Suspensão / Direção', 'Elétrica'].map(c => `<option value="${c}" ${existente?.Categoria === c ? 'selected' : ''}>${c}</option>`).join('')}
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nome do Item / Plano *</label>
+            <input id="pl_nome" type="text" value="${existente?.Nome_Plano || 'Troca de Óleo Motor + Filtros'}" placeholder="Ex.: Troca de Óleo Motor / Revisão Lonas de Freio" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Critério de Acompanhamento</label>
+            <select id="pl_criterio" onchange="alternarCamposCriterioPlano()" class="w-full px-3 py-2.5 rounded-xl border border-indigo-300 bg-indigo-50/50 text-indigo-950 text-xs font-bold">
+              <option value="KM_OU_TEMPO" ${critDef === 'KM_OU_TEMPO' ? 'selected' : ''}>Híbrido: Por KM ou Tempo (o que vencer primeiro)</option>
+              <option value="KM" ${critDef === 'KM' ? 'selected' : ''}>Somente por Quilometragem (KM)</option>
+              <option value="TEMPO" ${critDef === 'TEMPO' ? 'selected' : ''}>Somente por Tempo (Meses / Data)</option>
+            </select>
+          </div>
+
+          <div id="pl_box_km_1">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Intervalo a cada (KM)</label>
+            <input id="pl_int_km" type="number" value="${existente?.Intervalo_KM ?? 10000}" oninput="recalcularProximosPlano()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num font-bold" />
+          </div>
+          <div id="pl_box_km_2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Hodômetro da Última Execução (km)</label>
+            <input id="pl_km_ult" type="number" value="${existente?.KM_Ultima ?? (veicObj.Hodometro_Atual || 0)}" oninput="recalcularProximosPlano()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num" />
+          </div>
+
+          <div id="pl_box_tempo_1">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Intervalo de Tempo (Meses)</label>
+            <input id="pl_int_meses" type="number" min="1" value="${existente?.Intervalo_Meses ?? 6}" oninput="recalcularProximosPlano()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num font-bold" />
+          </div>
+          <div id="pl_box_tempo_2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Data da Última Execução</label>
+            <input id="pl_dt_ult" type="date" value="${existente?.Data_Ultima || hoje}" onchange="recalcularProximosPlano()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Próxima Meta (KM)</label>
+            <input id="pl_km_prox" type="number" value="${existente?.KM_Proxima || ''}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-mono-num font-bold text-blue-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Próxima Data Limite</label>
+            <input id="pl_dt_prox" type="date" value="${existente?.Data_Proxima || ''}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-blue-700" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Avisar antes (KM)</label>
+            <input id="pl_ant_km" type="number" value="${existente?.Alerta_Antecedencia_KM ?? 1000}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Avisar antes (Dias)</label>
+            <input id="pl_ant_dias" type="number" value="${existente?.Alerta_Antecedencia_Dias ?? 15}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num" />
+          </div>
+        </div>
+      `;
+
+      document.getElementById('modalFooter').innerHTML = `
+        <button onclick="fecharModal()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold cursor-pointer">Cancelar</button>
+        <button onclick="salvarPlanoPreventivoModal()" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer">Salvar Regra Preventiva</button>
+      `;
+
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+      alternarCamposCriterioPlano();
+      if (!existente) recalcularProximosPlano();
+      refreshIcons();
+    }
+
+    function sugerirNomePlanoPreventivo() {
+      const cat = document.getElementById('pl_categoria')?.value;
+      const nomeEl = document.getElementById('pl_nome');
+      if (!nomeEl) return;
+      const sugestoes = {
+        'Troca de Óleo': 'Troca de Óleo Motor + Filtros',
+        'Freios': 'Revisão de Freios / Lonas e Cuícas',
+        'Pneus': 'Rodízio & Calibragem / Geometria de Pneus',
+        'Filtros': 'Troca de Filtros Diesel (Racor) e Ar',
+        'Suspensão / Direção': 'Engraxamento e Revisão de Suspensão',
+        'Elétrica': 'Revisão Elétrica / Baterias e Alternador'
+      };
+      if (sugestoes[cat]) nomeEl.value = sugestoes[cat];
+    }
+
+    function aoTrocarVeiculoPlano(veicId) {
+      const v = (state.db.veiculos || []).find(x => x.ID_Veiculo === veicId);
+      if (v && document.getElementById('pl_km_ult')) {
+        document.getElementById('pl_km_ult').value = Number(v.Hodometro_Atual || 0);
+        recalcularProximosPlano();
+      }
+    }
+
+    function alternarCamposCriterioPlano() {
+      const crit = document.getElementById('pl_criterio')?.value || 'KM_OU_TEMPO';
+      const usaKm = crit === 'KM' || crit === 'KM_OU_TEMPO';
+      const usaTempo = crit === 'TEMPO' || crit === 'KM_OU_TEMPO';
+      ['pl_box_km_1', 'pl_box_km_2'].forEach(id => document.getElementById(id)?.classList.toggle('hidden', !usaKm));
+      ['pl_box_tempo_1', 'pl_box_tempo_2'].forEach(id => document.getElementById(id)?.classList.toggle('hidden', !usaTempo));
+    }
+
+    function recalcularProximosPlano() {
+      const intKm = Number(document.getElementById('pl_int_km')?.value || 0);
+      const kmUlt = Number(document.getElementById('pl_km_ult')?.value || 0);
+      const intMeses = Number(document.getElementById('pl_int_meses')?.value || 0);
+      const dtUlt = document.getElementById('pl_dt_ult')?.value || '';
+
+      if (intKm > 0 && document.getElementById('pl_km_prox')) {
+        document.getElementById('pl_km_prox').value = kmUlt + intKm;
+      }
+      if (intMeses > 0 && dtUlt && document.getElementById('pl_dt_prox')) {
+        document.getElementById('pl_dt_prox').value = somarMesesDataIso(dtUlt, intMeses);
+      }
+    }
+
+    async function salvarPlanoPreventivoModal() {
+      const editId = document.getElementById('pl_edit_id')?.value || '';
+      const nome = document.getElementById('pl_nome')?.value.trim() || '';
+      if (!nome) {
+        mostrarToast('Informe o nome do item/plano preventivo.');
+        return;
+      }
+
+      const reg = {
+        ID_Plano: editId || ('PLN-' + Date.now()),
+        ID_Veiculo: document.getElementById('pl_veiculo').value,
+        Categoria: document.getElementById('pl_categoria').value,
+        Nome_Plano: nome,
+        Criterio: document.getElementById('pl_criterio').value,
+        Intervalo_KM: Number(document.getElementById('pl_int_km')?.value || 0),
+        Intervalo_Meses: Number(document.getElementById('pl_int_meses')?.value || 0),
+        KM_Ultima: Number(document.getElementById('pl_km_ult')?.value || 0),
+        Data_Ultima: document.getElementById('pl_dt_ult')?.value || '',
+        KM_Proxima: Number(document.getElementById('pl_km_prox')?.value || 0),
+        Data_Proxima: document.getElementById('pl_dt_prox')?.value || '',
+        Alerta_Antecedencia_KM: Number(document.getElementById('pl_ant_km')?.value || 1000),
+        Alerta_Antecedencia_Dias: Number(document.getElementById('pl_ant_dias')?.value || 15),
+        Ativo: 'SIM'
+      };
+
+      const idx = (state.db.planosManutencao || []).findIndex(x => x.ID_Plano === reg.ID_Plano);
+      if (idx >= 0) state.db.planosManutencao[idx] = Object.assign(state.db.planosManutencao[idx], reg);
+      else state.db.planosManutencao.push(reg);
+
+      salvarCacheLocal();
+      fecharModal();
+      renderizarManutencoes();
+      renderizarDiarioBordo();
+      mostrarToast(editId ? 'Regra preventiva atualizada!' : 'Regra preventiva criada!');
+      await persistirRegistroNoBanco('Planos_Manutencao', 'ID_Plano', reg);
+    }
+
+    function abrirModalManutencao(manutId = null, prefillPlanoId = null, prefillVeiculoId = null) {
       const veics = state.db.veiculos || [];
       if (!veics.length) {
         mostrarToast('Cadastre um veículo antes de registrar manutenção.');
         return;
       }
+      const existente = manutId ? (state.db.manutencoes || []).find(m => m.ID_Manutencao === manutId) : null;
+      const plano = prefillPlanoId ? (state.db.planosManutencao || []).find(p => p.ID_Plano === prefillPlanoId) : null;
+      const fornecedores = state.db.fornecedores || [];
       const hoje = new Date().toISOString().slice(0, 10);
-      document.getElementById('modalTitle').textContent = 'Nova Manutenção / Serviço';
+
+      const veicDef = existente?.ID_Veiculo || plano?.ID_Veiculo || prefillVeiculoId || veics[0].ID_Veiculo;
+      const veicObj = veics.find(v => v.ID_Veiculo === veicDef) || veics[0];
+      const catDef = existente?.Categoria || plano?.Categoria || 'Troca de Óleo';
+      const descDef = existente?.Descricao || (plano ? plano.Nome_Plano : '');
+      const hodoDef = existente ? Number(existente.Hodometro || 0) : Number(veicObj.Hodometro_Atual || 0);
+      const proxKmSug = existente?.KM_Proxima_Troca || (plano && Number(plano.Intervalo_KM) > 0 ? hodoDef + Number(plano.Intervalo_KM) : '');
+      const proxDtSug = existente?.Data_Proxima_Troca || (plano && Number(plano.Intervalo_Meses) > 0 ? somarMesesDataIso(hoje, plano.Intervalo_Meses) : '');
+
+      document.getElementById('modalTitle').textContent = existente
+        ? 'Editar Ordem de Serviço'
+        : (plano ? `Concluir Preventiva: ${plano.Nome_Plano}` : 'Registrar Manutenção / Serviço');
+
       document.getElementById('modalBody').innerHTML = `
+        <input type="hidden" id="mn_edit_id" value="${existente ? existente.ID_Manutencao : ''}" />
+        <input type="hidden" id="mn_plano_id" value="${plano ? plano.ID_Plano : (existente?.ID_Plano || '')}" />
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Veículo</label>
             <select id="mn_veiculo" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold">
-              ${veics.map(v => `<option value="${v.ID_Veiculo}">${v.Placa} — ${v.Modelo || v.Tipo_Veiculo}</option>`).join('')}
+              ${veics.map(v => `<option value="${v.ID_Veiculo}" ${v.ID_Veiculo === veicDef ? 'selected' : ''}>${v.Placa} — ${v.Modelo || v.Tipo_Veiculo}</option>`).join('')}
             </select>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Categoria</label>
             <select id="mn_categoria" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold">
-              <option>Troca de Óleo</option>
-              <option>Preventiva</option>
-              <option>Corretiva</option>
-              <option>Peça</option>
-              <option>Serviço</option>
+              ${['Troca de Óleo', 'Freios', 'Pneus', 'Filtros', 'Preventiva', 'Corretiva', 'Suspensão / Direção', 'Elétrica'].map(c => `<option value="${c}" ${catDef === c ? 'selected' : ''}>${c}</option>`).join('')}
             </select>
           </div>
           <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Descrição de Peças / Serviços</label>
-            <input id="mn_desc" type="text" placeholder="Ex.: Troca de óleo motor + filtros" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Descrição de Peças / Serviços *</label>
+            <input id="mn_desc" type="text" value="${descDef}" placeholder="Ex.: Troca de óleo motor + filtros / Lonas de freio traseiras" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Data</label>
-            <input id="mn_data" type="date" value="${hoje}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
+            <input id="mn_data" type="date" value="${existente?.Data ? String(existente.Data).slice(0, 10) : hoje}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Hodômetro Atual (km)</label>
-            <input id="mn_hodo" type="number" value="${veics[0].Hodometro_Atual || 0}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num" />
+            <input id="mn_hodo" type="number" value="${hodoDef}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Fornecedor / Oficina (opcional)</label>
+            <input id="mn_fornecedor" list="mn_forn_list" type="text" value="${existente?.Fornecedor || ''}" placeholder="Oficina ou auto peças..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
+            <datalist id="mn_forn_list">
+              ${fornecedores.map(fn => `<option value="${fn.Nome}"></option>`).join('')}
+            </datalist>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Valor Total (R$)</label>
-            <input id="mn_valor" type="number" step="0.01" placeholder="0,00" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num font-bold" />
+            <input id="mn_valor" type="number" step="0.01" value="${existente?.Valor_Total || ''}" placeholder="0,00" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num font-bold" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">KM Próxima Troca (opcional)</label>
-            <input id="mn_prox_km" type="number" placeholder="Ex.: 160000" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num" />
+            <label class="block text-xs font-semibold text-slate-700 mb-1">KM Próxima Troca / Revisão</label>
+            <input id="mn_prox_km" type="number" value="${proxKmSug}" placeholder="Ex.: 160000" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num" />
           </div>
-          <div class="sm:col-span-2">
-            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
-              <input id="mn_lancar_caixa" type="checkbox" checked class="rounded text-blue-600" />
-              <span>Lançar despesa automaticamente na Carteira do Veículo</span>
-            </label>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Data Próxima Troca / Revisão</label>
+            <input id="mn_prox_dt" type="date" value="${proxDtSug}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
           </div>
+          ${!existente ? `
+            <div class="sm:col-span-2">
+              <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                <input id="mn_lancar_caixa" type="checkbox" checked class="rounded text-blue-600" />
+                <span>Lançar despesa automaticamente na Carteira do Veículo</span>
+              </label>
+            </div>
+          ` : ''}
         </div>
       `;
       document.getElementById('modalFooter').innerHTML = `
@@ -4216,64 +4693,99 @@
         <button onclick="salvarManutencaoModal()" class="px-5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold cursor-pointer">Salvar Manutenção</button>
       `;
       document.getElementById('modalBackdrop').classList.remove('hidden');
+      refreshIcons();
     }
 
     async function salvarManutencaoModal() {
+      const editId = document.getElementById('mn_edit_id')?.value || '';
+      const planoId = document.getElementById('mn_plano_id')?.value || '';
       const veicId = document.getElementById('mn_veiculo').value;
       const cat = document.getElementById('mn_categoria').value;
       const desc = document.getElementById('mn_desc').value.trim();
       const data = document.getElementById('mn_data').value;
       const hodo = Number(document.getElementById('mn_hodo').value || 0);
+      const fornecedor = document.getElementById('mn_fornecedor')?.value.trim() || '';
       const valor = Number(document.getElementById('mn_valor').value || 0);
-      const proxKm = Number(document.getElementById('mn_prox_km').value || 0);
-      const lancarCaixa = document.getElementById('mn_lancar_caixa').checked;
+      const proxKm = Number(document.getElementById('mn_prox_km')?.value || 0);
+      const proxDt = document.getElementById('mn_prox_dt')?.value || '';
+      const lancarCaixa = document.getElementById('mn_lancar_caixa')?.checked;
 
-      if (!desc || valor <= 0) {
-        mostrarToast('Informe a descrição e o valor.');
+      if (!desc) {
+        mostrarToast('Informe a descrição do serviço.');
         return;
       }
 
       const kmBase = (proxKm > hodo) ? (proxKm - hodo) : Number(state.db.config?.Km_Fixo_Rateio || 10000);
-      const custoKm = Number((valor / kmBase).toFixed(4));
+      const custoKm = valor > 0 ? Number((valor / kmBase).toFixed(4)) : 0;
 
       const reg = {
-        ID_Manutencao: 'MNT-' + Date.now(),
+        ID_Manutencao: editId || ('MNT-' + Date.now()),
         ID_Veiculo: veicId,
+        ID_Plano: planoId,
         Data: data,
         Hodometro: hodo,
         Categoria: cat,
         Descricao: desc,
+        Fornecedor: fornecedor,
         Valor_Total: valor,
         Modo_Rateio: proxKm > hodo ? 'PROXIMA_TROCA' : 'KM_FIXO_PADRAO',
         KM_Proxima_Troca: proxKm || '',
+        Data_Proxima_Troca: proxDt || '',
         Custo_Por_KM: custoKm,
         Lancar_Caixa: lancarCaixa ? 'SIM' : 'NAO'
       };
 
-      state.db.manutencoes.push(reg);
-      if (lancarCaixa) {
-        const movManut = {
-          ID_Mov: 'MOV-' + Date.now(),
-          ID_Veiculo: veicId,
-          ID_Motorista: state.session?.usuario?.ID_Motorista || '',
-          Carteira: 'VEICULO',
-          Tipo: 'DESPESA',
-          Categoria: 'Manutenção',
-          Descricao: `${cat}: ${desc}`,
-          Valor: valor,
-          Data_Competencia: data,
-          Data_Pagamento: data,
-          Status: 'Pago'
-        };
-        state.db.movimentacoes.push(movManut);
-        await persistirRegistroNoBanco('Movimentacoes_Financeiras', 'ID_Mov', movManut);
+      const idx = (state.db.manutencoes || []).findIndex(x => x.ID_Manutencao === reg.ID_Manutencao);
+      if (idx >= 0) {
+        state.db.manutencoes[idx] = Object.assign(state.db.manutencoes[idx], reg);
+      } else {
+        state.db.manutencoes.push(reg);
+        if (lancarCaixa && valor > 0) {
+          const movManut = {
+            ID_Mov: 'MOV-MNT-' + reg.ID_Manutencao,
+            ID_Veiculo: veicId,
+            ID_Motorista: state.session?.usuario?.ID_Motorista || '',
+            Carteira: 'VEICULO',
+            Tipo: 'DESPESA',
+            Categoria: 'Manutenção',
+            Fornecedor: fornecedor,
+            Descricao: `${cat}: ${desc}`,
+            Valor: valor,
+            Data_Competencia: data,
+            Data_Pagamento: data,
+            Status: 'Pago'
+          };
+          state.db.movimentacoes.push(movManut);
+          await persistirRegistroNoBanco('Movimentacoes_Financeiras', 'ID_Mov', movManut);
+        }
+      }
+
+      // Atualiza hodômetro do veículo se maior
+      const veic = (state.db.veiculos || []).find(v => v.ID_Veiculo === veicId);
+      if (veic && hodo > Number(veic.Hodometro_Atual || 0)) {
+        veic.Hodometro_Atual = hodo;
+        await persistirRegistroNoBanco('Veiculos', 'ID_Veiculo', veic);
+      }
+
+      // Se vinculado a um Plano Preventivo, renova automaticamente o próximo vencimento por KM e/ou Tempo!
+      if (planoId) {
+        const plano = (state.db.planosManutencao || []).find(p => p.ID_Plano === planoId);
+        if (plano) {
+          plano.KM_Ultima = hodo;
+          plano.Data_Ultima = data;
+          plano.KM_Proxima = proxKm || (Number(plano.Intervalo_KM || 0) > 0 ? hodo + Number(plano.Intervalo_KM) : '');
+          plano.Data_Proxima = proxDt || (Number(plano.Intervalo_Meses || 0) > 0 ? somarMesesDataIso(data, plano.Intervalo_Meses) : '');
+          if (fornecedor) plano.Fornecedor_Padrao = fornecedor;
+          await persistirRegistroNoBanco('Planos_Manutencao', 'ID_Plano', plano);
+        }
       }
 
       salvarCacheLocal();
       fecharModal();
       renderizarManutencoes();
       renderizarFluxoCaixa();
-      mostrarToast('Manutenção registrada e rateada!');
+      renderizarDiarioBordo();
+      mostrarToast(planoId ? 'Preventiva concluída e próximo ciclo renovado!' : 'Manutenção salva com sucesso!');
       await persistirRegistroNoBanco('Manutencoes', 'ID_Manutencao', reg);
     }
 
@@ -4369,7 +4881,6 @@
       const custoPneu = kmTotal * taxaPneu;
       const custoTotal = custoDiesel + pedagioTotal + custoManut + custoPneu;
 
-      // Piso Mínimo ANTT
       const coef = (state.db.anttCoeficientes || []).find(c => c.Tipo_Carga === tipoCarga && Number(c.Eixos) === eixosCar) || { CCD_Reais_Km: 6.189, CC_Reais_Carga: 665.80 };
       const pisoAntt = kmIda > 0 ? (kmIda * Number(coef.CCD_Reais_Km) + Number(coef.CC_Reais_Carga)) : 0;
 
@@ -4521,7 +5032,7 @@
 
     /**
      * =======================================================================
-     * MÓDULO: FLUXO DE CAIXA & CARTEIRAS (RECONSTRUÍDO E BLINDADO)
+     * MÓDULO: FLUXO DE CAIXA & CARTEIRAS
      * =======================================================================
      */
     function normalizarDataIsoCaixa(raw) {
@@ -4571,7 +5082,6 @@
       if (!Array.isArray(state.db.movimentacoes)) state.db.movimentacoes = [];
       const novasParaPersistir = [];
 
-      // 1. Garante que todos os Fretes ativos tenham receita (Recebida ou A Receber) no caixa
       (state.db.fretes || []).forEach(f => {
         const val = Number(f.Valor_Frete || 0);
         if (val <= 0 || f.Status_Viagem === 'Cancelado') return;
@@ -4601,7 +5111,6 @@
         }
       });
 
-      // 2. Garante que todos os Abastecimentos tenham despesa correspondente no caixa
       (state.db.abastecimentos || []).forEach(a => {
         const val = Number(a.Valor_Total || 0);
         if (val <= 0) return;
@@ -4624,6 +5133,7 @@
             Carteira: a.Carteira_Pagamento || 'VEICULO',
             Tipo: 'DESPESA',
             Categoria: 'Combustível',
+            Fornecedor: a.Posto || '',
             Descricao: descEsperada,
             Valor: val,
             Data_Competencia: dt,
@@ -4636,7 +5146,6 @@
         }
       });
 
-      // 3. Garante que Manutenções marcadas para lançar no caixa estejam sincronizadas
       (state.db.manutencoes || []).forEach(mn => {
         const val = Number(mn.Valor_Total || 0);
         if (val <= 0 || mn.Lancar_Caixa === 'NAO') return;
@@ -4656,6 +5165,7 @@
             Carteira: 'VEICULO',
             Tipo: 'DESPESA',
             Categoria: 'Manutenção',
+            Fornecedor: mn.Fornecedor || '',
             Descricao: `${mn.Categoria}: ${mn.Descricao}`,
             Valor: val,
             Data_Competencia: dt,
@@ -4699,7 +5209,6 @@
       const subEl = document.getElementById('cxPainelSubtitulo');
       if (subEl) subEl.textContent = subtitulos[visao] || 'Fluxo de Caixa';
 
-      // Filtra movimentações normalizando campos vindos da planilha
       const movsBase = state.db.movimentacoes.filter(m => {
         const carteiraMov = String(m.Carteira || 'VEICULO').trim().toUpperCase();
         if (visao === 'VEICULO' && carteiraMov === 'MOTORISTA') return false;
@@ -4715,7 +5224,6 @@
         return true;
       });
 
-      // Agrupamento mensal seguro
       const mesesMap = {};
       movsBase.forEach(m => {
         const dtIso = normalizarDataIsoCaixa(m.Data_Pagamento || m.Data_Vencimento || m.Data_Competencia);
@@ -4763,7 +5271,6 @@
         }).join('') : `<div class="text-xs text-slate-400 py-2">Nenhum movimento mensal agrupado ainda.</div>`;
       }
 
-      // Filtro de mês e status
       const filtrados = movsBase.filter(m => {
         const dtIso = normalizarDataIsoCaixa(m.Data_Pagamento || m.Data_Vencimento || m.Data_Competencia);
         if (state.caixaMesFiltro && !dtIso.startsWith(state.caixaMesFiltro)) return false;
@@ -4960,6 +5467,7 @@
       state.expandedCaixaId = state.expandedCaixaId === id ? null : id;
       renderizarFluxoCaixa();
     }
+
     async function alternarBaixaMovimentacaoCaixa(id) {
       const m = (state.db.movimentacoes || []).find(x => x.ID_Mov === id);
       if (!m) return;
@@ -5264,7 +5772,6 @@
       }
 
       const ts = Date.now();
-      // 1. Saída / Retirada na Carteira do Veículo
       const movOut = {
         ID_Mov: `MOV-${ts}-OUT`,
         ID_Veiculo: veiculoId,
@@ -5281,7 +5788,6 @@
       };
       state.db.movimentacoes.push(movOut);
 
-      // 2. Entrada espelho na Carteira Pessoal do Motorista
       const movIn = {
         ID_Mov: `MOV-${ts}-IN`,
         ID_Veiculo: veiculoId,
@@ -5350,7 +5856,6 @@
       const eixos = [];
 
       for (let e = 1; e <= qtdEixos; e++) {
-        // Eixo 1 de caminhão/cavalo é direcional simples (2 pneus); demais são rodagem dupla (4 pneus)
         const rodagemSimples = isCavaloOuRigido && e === 1;
         const posicoes = rodagemSimples
           ? [
@@ -5358,10 +5863,10 @@
               { code: `E${e}-LD`, label: `Eixo ${e} Dir.` }
             ]
           : [
-              { code: `E${e}-LE`, label: `E${e} Esq. Ext.` },
-              { code: `E${e}-LI`, label: `E${e} Esq. Int.` },
-              { code: `E${e}-DI`, label: `E${e} Dir. Int.` },
-              { code: `E${e}-DE`, label: `E${e} Dir. Ext.` }
+              { code: `E${e}-LE`, label: `Eixo ${e} Esq. Ext.` },
+              { code: `E${e}-LI`, label: `Eixo ${e} Esq. Int.` },
+              { code: `E${e}-DI`, label: `Eixo ${e} Dir. Int.` },
+              { code: `E${e}-DE`, label: `Eixo ${e} Dir. Ext.` }
             ];
         eixos.push({ numero: e, simples: rodagemSimples, posicoes });
       }
@@ -5475,7 +5980,6 @@
           </div>
         </div>
 
-        <!-- Chassi / Eixos -->
         <div class="max-w-2xl mx-auto py-4 space-y-5">
           <div class="text-center">
             <span class="px-3 py-1 rounded-full bg-slate-900 text-white text-[10px] font-bold uppercase tracking-widest">
@@ -5502,7 +6006,6 @@
             `;
           }).join('')}
 
-          <!-- Estepes -->
           <div class="pt-4 border-t border-dashed border-slate-200 flex flex-col items-center gap-2">
             <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Suporte de Estepes</span>
             <div class="flex items-center gap-3">
@@ -5559,6 +6062,7 @@
                         p.Status_Atual === 'Sucata' ? 'bg-red-50 text-red-700' : 'bg-blue-50 text-blue-700'
                       }">${p.Status_Atual}</span>
                       ${veic ? `<div class="text-[11px] font-mono-num text-slate-600 mt-0.5">${veic.Placa} (${p.Posicao_Atual})</div>` : ''}
+                      ${p.Data_Instalacao ? `<div class="text-[10px] text-slate-400 mt-0.5">Montagem: ${String(p.Data_Instalacao).slice(0, 10).split('-').reverse().join('/')}</div>` : ''}
                     </td>
                     <td class="py-3 px-4 font-semibold text-slate-700">${vidaTxt}</td>
                     <td class="py-3 px-4 font-mono-num font-bold">${p.Sulco_Atual_MM || 0} mm</td>
@@ -5566,11 +6070,14 @@
                     <td class="py-3 px-4 font-mono-num">${formatarMoeda(p.Custo_Total_Acumulado)}</td>
                     <td class="py-3 px-4 font-mono-num font-bold text-emerald-700">R$ ${cKm.toFixed(3)}/km</td>
                     <td class="py-3 px-4 text-right whitespace-nowrap">
-                      ${p.Status_Atual === 'Reforma' ? `
-                        <button onclick="abrirModalRetornoReforma('${p.ID_Pneu}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-semibold cursor-pointer">Retornar Reforma (+1 Vida)</button>
-                      ` : `
-                        <button onclick="abrirModalCadastroPneu('${p.ID_Pneu}')" class="px-2.5 py-1 rounded-lg border border-slate-200 text-slate-700 text-[11px] font-semibold hover:bg-slate-100 cursor-pointer">Editar</button>
-                      `}
+                      <div class="inline-flex items-center gap-1.5">
+                        ${p.Status_Atual === 'Reforma' ? `
+                          <button onclick="abrirModalRetornoReforma('${p.ID_Pneu}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-semibold cursor-pointer">Retornar Reforma (+1 Vida)</button>
+                        ` : `
+                          <button onclick="abrirModalCadastroPneu('${p.ID_Pneu}')" class="px-2.5 py-1 rounded-lg border border-slate-200 text-slate-700 text-[11px] font-semibold hover:bg-slate-100 cursor-pointer">Editar</button>
+                        `}
+                        <button onclick="excluirPneuInventario('${p.ID_Pneu}')" class="px-2.5 py-1 rounded-lg border border-red-200 text-red-700 text-[11px] font-semibold hover:bg-red-50 cursor-pointer" title="Excluir pneu">Excluir</button>
+                      </div>
                     </td>
                   </tr>
                 `;
@@ -5608,7 +6115,10 @@
                     ${h.Servico_Borracharia ? ` • Serviço: ${h.Servico_Borracharia}` : ''}
                   </div>
                 </div>
-                ${Number(h.Valor_Rateado || 0) > 0 ? `<span class="font-mono-num font-bold text-slate-900">${formatarMoeda(h.Valor_Rateado)}</span>` : ''}
+                <div class="flex items-center gap-2">
+                  ${Number(h.Valor_Rateado || 0) > 0 ? `<span class="font-mono-num font-bold text-slate-900">${formatarMoeda(h.Valor_Rateado)}</span>` : ''}
+                  <button onclick="excluirEventoHistoricoPneu('${h.ID_Evento}')" class="p-1.5 rounded-lg hover:bg-red-50 text-red-600 cursor-pointer" title="Excluir lançamento"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </div>
               </div>
             `;
           }).join('')}
@@ -5616,8 +6126,28 @@
       `;
     }
 
+    async function excluirPneuInventario(pneuId) {
+      const pneu = (state.db.pneus || []).find(p => p.ID_Pneu === pneuId);
+      if (!pneu) return;
+      state.db.pneus = (state.db.pneus || []).filter(p => p.ID_Pneu !== pneuId);
+      salvarCacheLocal();
+      renderizarGestaoPneus();
+      renderizarManutencoes();
+      mostrarToast(`Pneu #${pneu.Codigo_Fogo} excluído.`);
+      await apiPost({ action: 'excluirRegistro', sheet: 'Pneus', idField: 'ID_Pneu', idVal: pneuId });
+    }
+
+    async function excluirEventoHistoricoPneu(eventoId) {
+      state.db.pneusHistorico = (state.db.pneusHistorico || []).filter(h => h.ID_Evento !== eventoId);
+      salvarCacheLocal();
+      renderizarGestaoPneus();
+      mostrarToast('Lançamento de movimentação excluído.');
+      await apiPost({ action: 'excluirRegistro', sheet: 'Pneus_Historico', idField: 'ID_Evento', idVal: eventoId });
+    }
+
     function abrirModalCadastroPneu(pneuId = null) {
       const existente = pneuId ? (state.db.pneus || []).find(p => p.ID_Pneu === pneuId) : null;
+      const hoje = new Date().toISOString().slice(0, 10);
       document.getElementById('modalTitle').textContent = existente ? `Editar Pneu #${existente.Codigo_Fogo}` : 'Cadastrar Novo Pneu';
       document.getElementById('modalBody').innerHTML = `
         <input type="hidden" id="pn_edit_id" value="${existente ? existente.ID_Pneu : ''}" />
@@ -5652,10 +6182,14 @@
             <input id="pn_valor" type="number" step="0.01" value="${existente?.Custo_Total_Acumulado || ''}" placeholder="Ex.: 2850.00" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num font-bold" />
           </div>
           <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Data de Montagem / Instalação</label>
+            <input id="pn_data_inst" type="date" value="${existente?.Data_Instalacao ? String(existente.Data_Instalacao).slice(0, 10) : hoje}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">KM Já Rodado Anterior (opcional)</label>
             <input id="pn_km_ant" type="number" value="${existente?.KM_Total_Acumulado || 0}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num" />
           </div>
-          <div>
+          <div class="sm:col-span-2">
             <label class="block text-xs font-semibold text-slate-700 mb-1">Alerta Rodízio a cada (KM)</label>
             <input id="pn_rodizio_km" type="number" value="${existente?.Intervalo_Rodizio_KM || 15000}" placeholder="15000" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num" />
           </div>
@@ -5669,7 +6203,7 @@
       refreshIcons();
     }
 
-    function salvarCadastroPneuModal() {
+    async function salvarCadastroPneuModal() {
       const editId = document.getElementById('pn_edit_id').value;
       const fogo = document.getElementById('pn_fogo').value.trim().toUpperCase();
       if (!fogo) {
@@ -5685,30 +6219,37 @@
         Sulco_Atual_MM: Number(document.getElementById('pn_sulco').value || 0),
         Vida_Atual: Number(document.getElementById('pn_vida').value || 0),
         Custo_Total_Acumulado: Number(document.getElementById('pn_valor').value || 0),
+        Data_Instalacao: document.getElementById('pn_data_inst')?.value || '',
         KM_Total_Acumulado: Number(document.getElementById('pn_km_ant').value || 0),
         Intervalo_Rodizio_KM: Number(document.getElementById('pn_rodizio_km').value || 0)
       };
 
       const idx = (state.db.pneus || []).findIndex(x => x.ID_Pneu === dados.ID_Pneu);
+      let registroFinal;
       if (idx >= 0) {
         state.db.pneus[idx] = Object.assign(state.db.pneus[idx], dados);
+        registroFinal = state.db.pneus[idx];
       } else {
         dados.Status_Atual = 'Estoque';
         dados.ID_Veiculo_Atual = '';
         dados.Posicao_Atual = '';
         state.db.pneus.push(dados);
+        registroFinal = dados;
       }
 
       salvarCacheLocal();
       fecharModal();
       renderizarGestaoPneus();
-      mostrarToast(`Pneu #${fogo} salvo no estoque!`);
+      renderizarManutencoes();
+      mostrarToast(`Pneu #${fogo} salvo com sucesso!`);
+      await persistirRegistroNoBanco('Pneus', 'ID_Pneu', registroFinal);
     }
 
     function abrirAcaoPosicaoPneu(veiculoId, posCode, posLabel, pneuId = null) {
       const veic = (state.db.veiculos || []).find(v => v.ID_Veiculo === veiculoId);
       const hodoAtual = Number(veic?.Hodometro_Atual || 0);
       const estoque = (state.db.pneus || []).filter(p => p.Status_Atual === 'Estoque');
+      const hoje = new Date().toISOString().slice(0, 10);
 
       if (!pneuId) {
         document.getElementById('modalTitle').textContent = `Instalar Pneu — ${veic.Placa} (${posLabel})`;
@@ -5722,9 +6263,15 @@
                   : `<option value="">Nenhum pneu em estoque (cadastre um primeiro)</option>`}
               </select>
             </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Hodômetro na Instalação (km)</label>
-              <input id="inst_hodo" type="number" value="${hodoAtual}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num font-bold" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Data de Montagem / Instalação</label>
+                <input id="inst_data" type="date" value="${hoje}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Hodômetro na Instalação (km)</label>
+                <input id="inst_hodo" type="number" value="${hodoAtual}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num font-bold" />
+              </div>
             </div>
           </div>
         `;
@@ -5743,37 +6290,36 @@
             <div><strong>${pneu.Marca_Modelo || ''}</strong> (${pneu.Medida || ''})</div>
             <div>Sulco: <strong>${pneu.Sulco_Atual_MM} mm</strong> • Vida: <strong>${pneu.Vida_Atual || 0}</strong> • Custo/KM: <strong class="font-mono-num text-emerald-700">R$ ${recalcularCustoKmPneu(pneu).toFixed(3)}/km</strong></div>
           </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Ação / Movimentação</label>
               <select id="mov_pn_tipo" onchange="alternarCamposMovPneu()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold">
-                <option value="RODIZIO">Rodízio de Posição no Veículo</option>
-                <option value="ATUALIZAR_SULCO">Medir / Atualizar Sulco (mm)</option>
-                <option value="ESTOQUE">Retirar para Estoque / Reserva</option>
+                <option value="RODIZIO">Rodízio de Posição</option>
+                <option value="ATUALIZAR_SULCO">Aferir Sulco (mm)</option>
+                <option value="ESTOQUE">Retirar para Estoque</option>
                 <option value="REFORMA">Enviar para Reforma / Recapagem</option>
-                <option value="SUCATA">Baixar para Sucata</option>
+                <option value="SUCATA">Baixar como Sucata</option>
+              </select>
+            </div>
+            <div id="mov_pn_dest_box">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Posição Destino</label>
+              <select id="mov_pn_dest" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold">
+                ${todasPos.map(tp => `<option value="${tp.code}">${tp.code} — ${tp.label}</option>`).join('')}
               </select>
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Hodômetro Atual (km)</label>
               <input id="mov_pn_hodo" type="number" value="${hodoAtual}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num font-bold" />
             </div>
-            <div id="mov_pn_dest_box">
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Nova Posição (Rodízio)</label>
-              <select id="mov_pn_dest" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold">
-                ${todasPos.map(x => `<option value="${x.code}">${x.label} (${x.code})</option>`).join('')}
-              </select>
-            </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Sulco Medido (mm)</label>
-              <input id="mov_pn_sulco" type="number" step="0.5" value="${pneu.Sulco_Atual_MM || 0}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num" />
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Sulco Atual (mm)</label>
+              <input id="mov_pn_sulco" type="number" step="0.5" value="${pneu.Sulco_Atual_MM ?? 10}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-mono-num" />
             </div>
           </div>
         `;
         document.getElementById('modalFooter').innerHTML = `
           <button onclick="fecharModal()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold cursor-pointer">Cancelar</button>
-          <button onclick="executarMovimentacaoPneu('${veiculoId}', '${pneu.ID_Pneu}', '${posCode}')" class="px-5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold cursor-pointer">Confirmar</button>
+          <button onclick="executarMovimentacaoPneu('${veiculoId}', '${pneu.ID_Pneu}', '${posCode}')" class="px-5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold cursor-pointer">Confirmar Movimentação</button>
         `;
       }
 
@@ -5786,41 +6332,47 @@
       document.getElementById('mov_pn_dest_box')?.classList.toggle('hidden', tipo !== 'RODIZIO');
     }
 
-    function confirmarInstalacaoPneu(veiculoId, posCode, posLabel) {
+    async function confirmarInstalacaoPneu(veiculoId, posCode, posLabel) {
       const pneuId = document.getElementById('inst_pneu_id')?.value;
       const hodo = Number(document.getElementById('inst_hodo')?.value || 0);
+      const dataInst = document.getElementById('inst_data')?.value || new Date().toISOString().slice(0, 10);
       const pneu = (state.db.pneus || []).find(p => p.ID_Pneu === pneuId);
       if (!pneu) return;
 
       pneu.Status_Atual = 'Em Uso';
       pneu.ID_Veiculo_Atual = veiculoId;
       pneu.Posicao_Atual = posCode;
+      pneu.Data_Instalacao = dataInst;
       pneu._hodoInstalacao = hodo;
       pneu.KM_Ultimo_Rodizio = hodo;
 
-      state.db.pneusHistorico.push({
+      const evento = {
         ID_Evento: 'PEV-' + Date.now(),
         ID_Pneu: pneu.ID_Pneu,
         ID_Veiculo: veiculoId,
-        Data: new Date().toISOString().slice(0, 10),
+        Data: dataInst,
         Hodometro_Veiculo: hodo,
         Tipo_Evento: 'Instalação',
         Vida_Numero: pneu.Vida_Atual || 0,
         Posicao_Origem: 'Estoque',
         Posicao_Destino: posCode
-      });
+      };
+      state.db.pneusHistorico.push(evento);
 
       salvarCacheLocal();
       fecharModal();
       renderizarGestaoPneus();
+      renderizarManutencoes();
       mostrarToast(`Pneu #${pneu.Codigo_Fogo} instalado em ${posLabel}!`);
+      await persistirRegistroNoBanco('Pneus', 'ID_Pneu', pneu);
+      await persistirRegistroNoBanco('Pneus_Historico', 'ID_Evento', evento);
     }
 
-    function executarMovimentacaoPneu(veiculoId, pneuId, posOrigem) {
-      const tipo = document.getElementById('mov_pn_tipo').value;
-      const hodo = Number(document.getElementById('mov_pn_hodo').value || 0);
-      const sulco = Number(document.getElementById('mov_pn_sulco').value || 0);
+    async function executarMovimentacaoPneu(veiculoId, pneuId, posOrigem) {
+      const tipo = document.getElementById('mov_pn_tipo')?.value;
       const posDest = document.getElementById('mov_pn_dest')?.value || '';
+      const hodo = Number(document.getElementById('mov_pn_hodo')?.value || 0);
+      const sulco = Number(document.getElementById('mov_pn_sulco')?.value || 0);
       const pneu = (state.db.pneus || []).find(p => p.ID_Pneu === pneuId);
       if (!pneu) return;
 
@@ -5833,7 +6385,6 @@
       let labelEvento = 'Medição Sulco';
       if (tipo === 'RODIZIO') {
         labelEvento = 'Rodízio';
-        // Se houver outro pneu na posição destino, troca os dois automaticamente
         const outro = (state.db.pneus || []).find(x => x.ID_Veiculo_Atual === veiculoId && x.Status_Atual === 'Em Uso' && x.Posicao_Atual === posDest);
         if (outro) outro.Posicao_Atual = posOrigem;
         pneu.Posicao_Atual = posDest;
@@ -5863,7 +6414,7 @@
 
       recalcularCustoKmPneu(pneu);
 
-      state.db.pneusHistorico.push({
+      const evento = {
         ID_Evento: 'PEV-' + Date.now(),
         ID_Pneu: pneu.ID_Pneu,
         ID_Veiculo: veiculoId,
@@ -5874,13 +6425,17 @@
         Posicao_Origem: posOrigem,
         Posicao_Destino: tipo === 'RODIZIO' ? posDest : pneu.Status_Atual,
         KM_Rodados_Trecho: kmTrecho
-      });
+      };
+      state.db.pneusHistorico.push(evento);
 
       salvarCacheLocal();
       fecharModal();
       renderizarGestaoPneus();
+      renderizarManutencoes();
       renderizarDiarioBordo();
       mostrarToast(`Movimentação (${labelEvento}) registrada!`);
+      await persistirRegistroNoBanco('Pneus', 'ID_Pneu', pneu);
+      await persistirRegistroNoBanco('Pneus_Historico', 'ID_Evento', evento);
     }
 
     function abrirModalRetornoReforma(pneuId) {
@@ -5916,7 +6471,7 @@
       document.getElementById('modalBackdrop').classList.remove('hidden');
     }
 
-    function confirmarRetornoReforma(pneuId) {
+    async function confirmarRetornoReforma(pneuId) {
       const pneu = (state.db.pneus || []).find(p => p.ID_Pneu === pneuId);
       if (!pneu) return;
       const valor = Number(document.getElementById('ref_valor').value || 0);
@@ -5929,7 +6484,7 @@
       pneu.Custo_Total_Acumulado = Number(pneu.Custo_Total_Acumulado || 0) + valor;
       recalcularCustoKmPneu(pneu);
 
-      state.db.pneusHistorico.push({
+      const evento = {
         ID_Evento: 'PEV-' + Date.now(),
         ID_Pneu: pneu.ID_Pneu,
         Data: new Date().toISOString().slice(0, 10),
@@ -5937,12 +6492,16 @@
         Vida_Numero: pneu.Vida_Atual,
         Fornecedor: forn,
         Valor_Rateado: valor
-      });
+      };
+      state.db.pneusHistorico.push(evento);
 
       salvarCacheLocal();
       fecharModal();
       renderizarGestaoPneus();
+      renderizarManutencoes();
       mostrarToast(`Pneu #${pneu.Codigo_Fogo} retornou ao estoque na ${pneu.Vida_Atual}ª Vida!`);
+      await persistirRegistroNoBanco('Pneus', 'ID_Pneu', pneu);
+      await persistirRegistroNoBanco('Pneus_Historico', 'ID_Evento', evento);
     }
 
     function abrirModalBorrachariaPneus(prefillVeiculoId = '') {
@@ -6005,7 +6564,7 @@
       document.getElementById('modalBackdrop').classList.remove('hidden');
     }
 
-    function salvarBorrachariaMultiPneus() {
+    async function salvarBorrachariaMultiPneus() {
       const servico = document.getElementById('bor_servico').value;
       const valor = Number(document.getElementById('bor_valor').value || 0);
       const veiculoId = document.getElementById('bor_veiculo').value;
@@ -6020,13 +6579,14 @@
 
       if (selecionados.length > 0) {
         const valorPorPneu = Number((valor / selecionados.length).toFixed(2));
-        selecionados.forEach(pId => {
+        for (const pId of selecionados) {
           const p = (state.db.pneus || []).find(x => x.ID_Pneu === pId);
           if (p) {
             p.Custo_Total_Acumulado = Number(p.Custo_Total_Acumulado || 0) + valorPorPneu;
             recalcularCustoKmPneu(p);
+            await persistirRegistroNoBanco('Pneus', 'ID_Pneu', p);
           }
-          state.db.pneusHistorico.push({
+          const ev = {
             ID_Evento: `PEV-${Date.now()}-${pId}`,
             ID_Pneu: pId,
             ID_Veiculo: veiculoId,
@@ -6034,21 +6594,25 @@
             Tipo_Evento: 'Borracharia',
             Servico_Borracharia: servico,
             Valor_Rateado: valorPorPneu
-          });
-        });
+          };
+          state.db.pneusHistorico.push(ev);
+          await persistirRegistroNoBanco('Pneus_Historico', 'ID_Evento', ev);
+        }
       } else {
-        state.db.pneusHistorico.push({
+        const ev = {
           ID_Evento: 'PEV-' + Date.now(),
           ID_Veiculo: veiculoId,
           Data: data,
           Tipo_Evento: 'Borracharia (Veículo)',
           Servico_Borracharia: servico,
           Valor_Rateado: valor
-        });
+        };
+        state.db.pneusHistorico.push(ev);
+        await persistirRegistroNoBanco('Pneus_Historico', 'ID_Evento', ev);
       }
 
       if (lancarCaixa) {
-        state.db.movimentacoes.push({
+        const mov = {
           ID_Mov: 'MOV-' + Date.now(),
           ID_Veiculo: veiculoId,
           ID_Motorista: state.session?.usuario?.ID_Motorista || '',
@@ -6060,12 +6624,16 @@
           Data_Competencia: data,
           Data_Pagamento: data,
           Status: 'Pago'
-        });
+        };
+        state.db.movimentacoes.push(mov);
+        await persistirRegistroNoBanco('Movimentacoes_Financeiras', 'ID_Mov', mov);
       }
 
       salvarCacheLocal();
       fecharModal();
       renderizarGestaoPneus();
+      renderizarManutencoes();
+      renderizarFluxoCaixa();
       mostrarToast('Serviço de borracharia rateado e registrado!');
     }
   </script>
